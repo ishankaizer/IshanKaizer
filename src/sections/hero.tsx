@@ -48,7 +48,7 @@ export function Hero() {
     setIntro(false)
   }
 
-  const tool = 'inline-flex items-center gap-2 rounded-full bg-paper/80 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-paper'
+  const tool = 'inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-paper'
 
   return (
     <section
@@ -106,7 +106,7 @@ export function Hero() {
                   Put the stickers back
                 </button>
               ) : (
-                <p className="px-2 py-2 text-sm text-ink-soft">The stickers peel off.</p>
+                <p className="px-2 py-2 text-sm text-ink">The stickers peel off.</p>
               )}
             </div>
           )}
