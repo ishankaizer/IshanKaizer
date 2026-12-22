@@ -7,21 +7,21 @@ to change to update content.
 
 | Want to change | Edit |
 |---|---|
-| Name, role, location, email, phone, socials, availability | `src/data/site.ts` |
+| Name, location, email, phone, socials | `src/data/site.ts` |
 | The About statement | `src/data/about.ts` (`statement`, `sub`) |
 | The two "Two mediums" cards (words, hover photo, caption), tools | `src/data/about.ts` |
 | Roles and history, and the receipt's footer lines (order, total, auth code) | `src/data/experience.ts` |
 | Project cards | `src/data/projects.ts` |
 | A long-form case study | `src/data/case-studies/<slug>.ts` |
-| Music marquee tracks | `src/data/music.ts` |
-| Hero disciplines list | `src/sections/hero.tsx` (local `disciplines` const) |
-| Terms banner words | `src/sections/terms-banner.tsx` (local `terms` const) |
+| Records on the shelf | `src/data/music.ts` |
+| Hero disciplines line | `src/sections/hero.tsx` |
+| A project's 3D action label and colours | `toy` in `src/data/projects.ts` |
 
 ## Adding a project
 
 1. Add an entry to the `base` array in `src/data/projects.ts`. Order in this
    array is the order in Selected Work.
-2. Drop a cover at `public/projects/<slug>/cover.jpg`.
+2. Drop a cover at `public/projects/<slug>/cover.webp`.
 3. If it has a written case study, add `src/data/case-studies/<slug>.ts` and
    export it from `case-studies/index.ts`. It will be attached automatically by
    slug.
@@ -75,14 +75,12 @@ Placeholders render until the real file exists, so nothing looks broken.
 
 | Path | Fallback if missing |
 |---|---|
-| `public/resume.pdf` | link 404s |
-| `public/about/portrait.jpg` | large "IK" monogram, behind the About text |
-| `public/projects/<slug>/cover.jpg` | composed placeholder card with the title |
+| `public/resume.pdf` | link opens the homepage |
+| `public/about/portrait.webp` | large "IK" monogram, behind the About text |
+| `public/projects/<slug>/cover.webp` | composed placeholder card with the title |
 | `public/projects/<slug>/slides/NN.webp` | gallery is omitted |
 | `public/og.png` | social card has no image |
 
-`public/about/` and `public/music/` contain `_DROP_*_HERE.txt` notes marking
-where files go.
 
 ## Wallpapers, stickers and tool folders
 
@@ -113,12 +111,14 @@ in `src/data/about.ts`.
 ## Generated assets
 
 `scripts/gen-og.mjs` renders `og.png` and the app icons via `@resvg/resvg-js`.
-Run it manually after a brand change; it is not part of `npm run build`.
+Run it manually after a brand change; it is not part of `npm run build`. It draws
+with the fonts and card image in `scripts/assets`.
+`public/sitemap.xml` is written by hand: add a line for each new project page.
 
 ## Music data
 
 `src/data/music.ts` holds `{ title, artist, cover }` per track. Covers are
 referenced from the Spotify CDN (oEmbed thumbnails, displayed under licence, not
 re-hosted). The list is shuffled so identical album art is never adjacent,
-including across the loop seam. Marquee duration scales with track count, and
-covers load eagerly because lazy loading breaks inside a moving track.
+including where the shelf loops. A cover that fails to load shows the track name
+instead. Picking a record opens a Spotify search for it.

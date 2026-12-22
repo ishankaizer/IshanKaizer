@@ -10,7 +10,7 @@ real failures.
 1. **Mechanical, not sprung.** Motion is torqued, it settles, it never bounces.
    The signature easing is `cubic-bezier(0.16, 0.84, 0.3, 1)`. The intro's
    longer glide uses a slow ease-in-out, `cubic-bezier(0.76, 0, 0.24, 1)`.
-2. **The recurring act is assembly.** Parts translate precisely into position.
+2. **Motion is an answer.** Things move because the visitor picked them up.
 3. **Restraint.** One idea per moment. Motion guides attention; it never
    performs for its own sake.
 4. **Everything honours reduced motion**, but reduced motion should not mean
@@ -38,10 +38,8 @@ real failures.
    With `backwards`, the resting state after the animation is the element's
    natural (visible) state. With `both`, a frozen or failed animation can hold
    the element at its hidden `from` state forever. See the `cs-*` animations.
-5. **Trigger scroll reveals when the element is actually entering view.**
-   A generous positive `rootMargin` (revealing 200px early) makes everything
-   pre-reveal, so the user never sees the animation and the site feels static.
-   The current setting is `viewport={{ once: true, amount: 0.2 }}`.
+5. **No scroll-triggered entrances.** Sections are simply there. Motion answers
+   something the visitor did.
 6. **Measure before you transform.** Any FLIP must clear existing transforms
    before `getBoundingClientRect()`, or a re-invoked effect (React StrictMode
    double-invokes effects in dev) will measure an already transformed element.
@@ -51,32 +49,17 @@ real failures.
 The global rule in `index.css` collapses all animation and transition durations
 to `0.01ms` under `prefers-reduced-motion: reduce`.
 
-Because that rule is blunt, the JS-driven primitives make a deliberate choice:
-**under reduced motion they still fade opacity, they do not go fully static.**
-Opacity changes are considered safe for vestibular sensitivity; transforms,
-parallax, and blur are what get dropped. `Reveal` and `Assemble` both implement
-this via `useReducedMotion()`.
+The 3D scenes check it too (`Stage.still`): springs jump to their end state, so
+every action still works but nothing swings or drifts.
 
 The hero intro is skipped entirely under reduced motion and lands directly on the
 resting hero.
 
 ## The motion system
 
-### `Reveal` (`components/common/reveal.tsx`)
+### 3D scenes (`src/three`)
 
-The single shared scroll reveal. A quiet blur plus rise, once per element.
-
-- Trigger: `whileInView`, `{ once: true, amount: 0.2 }`
-- Normal: `opacity 0 -> 1`, `y 20 -> 0`, `blur(6px) -> blur(0)`, 0.65s
-- Reduced motion: opacity only, 0.5s
-
-Use this for ordinary page content. Do not hand roll a second reveal.
-
-### `Assemble` (`components/draft/assemble.tsx`)
-
-The signature primitive: a part translating precisely into position from a given
-direction (`up`, `down`, `left`, `right`) with mechanical easing. Same trigger
-and reduced-motion policy as `Reveal`.
+See [`3d.md`](./3d.md).
 
 ### Intro: the wrong portfolio shatters (`components/common/intro.tsx`)
 
@@ -133,75 +116,31 @@ The earlier per-word FLIP name intro was retired with this, see
 
 ### Experience receipt (`sections/experience.tsx`)
 
-The receipt arrives a little small and grows to full size as you scroll into
-it, then the rest of it scrolls natively. `useScroll` over a pinned wrapper
-drives a single `scale` about the paper's top edge (mechanical ease, `0.72` to
-`1`, and `0.88` on phones where it already runs edge to edge); the start scale
-comes from a `ResizeObserver` and lives in a motion value so it survives a
-resize. The resting state is the untransformed paper, so type is never scaled
-at rest and with JS dead the receipt is simply laid out. See
-[`decisions.md`](./decisions.md#d36-the-receipt-stands-alone-no-holder-photo-no-typewriter-bigger-type).
+Line items unfold in place. The stub at the end is a framer `drag` with a fine
+pointer: past 46px it tears off and opens the resume. A click or Enter does the
+same.
 
-### Hero print (`sections/hero.tsx`)
+### Case-study entrance (`cs-rise`, `cs-fade`)
 
-The portrait sits in the see-through window of a scanned 1979 photo card
-(`/hero/polaroid.webp`, black window made transparent, scratches kept as an
-overlay), tilted `-3deg` with a strip of tape and three stickers from the desk.
-Hover straightens and lifts the card (`.polaroid`, transform only) and brings
-the photo from grayscale to colour. The stickers reuse `.sticker` drift.
-
-### Case-study entrance (`cs-rise`, `cs-fade`, `cs-cover`)
-
-Plays when a project opens. The title rises out of a mask, the meta and hook fade
-up, the cover clips open with a slow settle. Pure CSS keyframes with
-`backwards` fill, staggered by inline `animationDelay`.
-
-Applied in `pages/case-study.tsx` to both the full case study header and the
-deck-only header.
+The title rises out of a mask and the text fades up when a project opens. Pure
+CSS keyframes with `backwards` fill, staggered by inline `animationDelay`.
 
 ### Work index (`components/common/work-index.tsx`)
 
-The Selected Work hover reveal. Hovering a row lights it, recedes its siblings to
-`opacity: 0.3`, and swings the cover in on a panel that trails the cursor.
+The active row's letters widen along the font's width axis while the section
+crossfades to the project's colour. Hover or focus previews a project, click
+opens it, and the arrows step through.
 
-- **Fine pointer only, and only without reduced motion**
-  (`hoverMode = fine && !reduce`). Otherwise the covers render **inline** in each
-  row instead. This fallback is load bearing: without it the imagery is
-  unreachable on touch. See
-  [`decisions.md`](./decisions.md#d16-selected-work-is-a-hover-reveal-index-not-a-card-grid).
-- The panel trails the pointer via the same rAF lerp as `CustomCursor` (`k = 0.12`).
-- All covers stay mounted and cross-fade by opacity, so switching rows never
-  triggers a fetch flash.
-- Every resting state is the visible one. The dim, the title shift, and the panel
-  are all hover-driven, so with JS dead the list still reads in full.
-- The panel sits at `z-index: 60`: above the nav (50), below the custom cursor
-  (9999) and the route mask (290), and is `pointer-events: none` so it never eats
-  a click.
+### Record shelf (`sections/music.tsx`)
 
-### Toolkit folders (`sections/skills.tsx`)
-
-Each tool is an illustrated folder icon that enters with the shared `Reveal`
-and lifts on hover (`.folder`, transform only). No scroll pin, no scrub: the
-earlier exploded type specimen (D19) was retired for being too much text and
-scrolling, see
-[`decisions.md`](./decisions.md#d31-the-toolkit-is-a-row-of-folders).
+Drag or flick with momentum, endless in both directions. Only the records near
+the viewport are mounted. A drag never counts as a click.
 
 ### Things I like (`sections/likes.tsx`)
 
-A wallpaper desk with draggable stickers. See
-[`decisions.md`](./decisions.md#d30-things-i-like-a-draggable-sticker-desk-replaces-the-light-band).
-
-- **Drag is framer `drag`** constrained to the section, momentum off, so a
-  sticker stops where you drop it. Dragging raises it to the top of the pile.
-- **Stickers never fade.** They rest at their data position with no entrance
-  animation; `.sticker img` carries a slow transform-only drift (`sticker-drift`,
-  alternate, 5.5 to 9.5s per sticker) that pauses while held and collapses under
-  reduced motion via the global rule.
-- **The default wallpaper is always painted** underneath the cycled ones, so
-  switching cross-fades over a full image and can never show a blank band.
-- Touch: stickers are `touch-none` so they drag instead of scrolling; the
-  wallpaper between them scrolls the page. Sticker sizes scale down on small
-  screens (`--sticker-scale`) to keep enough wallpaper to grab.
+Stickers carry the speed they are thrown with and stay inside the board. Shake
+scatters them, Tidy up returns them. On touch the board scrolls the page until
+"Unlock to drag" is pressed.
 
 ### Route mask (`components/common/route-mask.tsx`)
 
@@ -214,44 +153,12 @@ the route swaps underneath while covered, then the bars scale away, staggered.
   each bar's own compositor layer round independently and open a hairline seam.
 - Skipped entirely under reduced motion: it navigates straight away.
 
-### Marquees
-
-There are **two separate marquee implementations**. This is intentional but worth
-knowing:
-
-- **`.marquee` / `.marquee-track` in `index.css`**: used by the Music section.
-  Duration is set per instance via `--marquee-duration` (scaled to track count),
-  pauses on hover, disabled under reduced motion.
-- **`components/common/marquee.tsx`**: a generic reusable component (duplicates
-  children, edge mask fade, optional pause on hover, four directions). Used by
-  the Terms banner.
-
-### Micro-interactions
-
-- `.nav-highlight`: a filled box wipes in left to right behind nav links
-  (`scaleX` with a `transform-origin` flip).
-- `.cta-marquee`: the label scrolls up to an identical copy (a `text-shadow`
-  clone one line below), while the icon flies out top-right and a duplicate
-  slides in from bottom-left.
-- `.hero-float`: the hero placeholder's slow idle float.
-
 ### `CustomCursor`
 
 Two parts, a precise dot and a trailing ring, both `mix-blend-mode: difference`
 so they read on any background. rAF lerp smoothing (ring `0.18`, dot `0.45`),
 grows over interactive elements, snaps instantly under reduced motion, hidden on
 coarse pointers, and the native cursor is untouched when JS is off.
-
-### `CountUp`
-
-**Currently unused**, see [`known-gaps.md`](./known-gaps.md). Its only caller was
-the case study's outcome stats, removed in
-[D21](./decisions.md#d21-the-written-case-study-is-framing-not-a-second-telling).
-
-Counts to the number inside a string (preserving prefix and suffix such as
-`"68%"`) when scrolled into view. IntersectionObserver at `threshold: 0.4`,
-cubic ease-out, fires once. Shows the final value immediately under reduced
-motion.
 
 ## Verifying motion
 

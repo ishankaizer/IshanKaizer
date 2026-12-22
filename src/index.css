@@ -4,34 +4,33 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ============================================================
-   DESIGN TOKENS, "The Working Drawing".
-   Warm draft paper + graphite, a non-repro drafting grid, and one
-   wine/plum marker accent. The token API is stable (--ink, --paper,
-   --brand ...) so components keep working; only the material changes.
+   DESIGN TOKENS
+   A photo studio's grey sweep, near-black ink and one plum marker. The neutral
+   ground is there so the objects, stickers and project colours carry the
+   colour. The token API is stable (--ink, --paper, --brand ...): change values,
+   not names.
    ============================================================ */
 :root {
   /* materials, light */
-  --paper: #ece4d3;          /* warm draft paper */
-  --paper-2: #e4dbc8;
-  --ink: #23201a;            /* graphite */
-  --ink-soft: #574f43;
-  --ink-mute: #6d6454;       /* meets WCAG AA on paper */
-  --hairline: #cfc6b2;
-  --brand: #6b3a52;          /* wine/plum marker */
+  --paper: #e5e6e5;
+  --paper-2: #d9dbda;
+  --ink: #1b191e;
+  --ink-soft: #46424a;
+  --ink-mute: #5c5761;       /* meets WCAG AA on both papers */
+  --hairline: #c2c4c4;
+  --brand: #6b3a52;          /* plum marker */
   --brand-strong: #512c3e;   /* AA for small text/links on paper */
-  --brand-tint: #d2c2b9;
-  --grid: rgba(92, 112, 122, 0.16);        /* non-repro drafting blue-grey */
-  --grid-strong: rgba(92, 112, 122, 0.32);
+  --brand-tint: #d8c6cf;
 
   /* shadcn semantic tokens */
   --background: var(--paper);
   --foreground: var(--ink);
-  --card: #f1ebde;
+  --card: #f1f2f1;
   --card-foreground: var(--ink);
-  --popover: #f1ebde;
+  --popover: #f1f2f1;
   --popover-foreground: var(--ink);
   --primary: var(--ink);
-  --primary-foreground: #f1ebde;
+  --primary-foreground: #f1f2f1;
   --secondary: var(--paper-2);
   --secondary-foreground: var(--ink);
   --muted: var(--paper-2);
@@ -48,26 +47,24 @@
 }
 
 .dark {
-  --paper: #16140f;
-  --paper-2: #1e1b14;
-  --ink: #ece4d3;
-  --ink-soft: #b8af9d;
-  --ink-mute: #8a8171;
-  --hairline: #332f26;
+  --paper: #1e1b21;
+  --paper-2: #28242c;
+  --ink: #eceaee;
+  --ink-soft: #bcb7c1;
+  --ink-mute: #a099a7;
+  --hairline: #3d3843;
   --brand: #b9467e;
-  --brand-strong: #ce7ea5;
-  --brand-tint: #271c1c;
-  --grid: rgba(150, 170, 182, 0.11);
-  --grid-strong: rgba(150, 170, 182, 0.22);
+  --brand-strong: #dc93b7;
+  --brand-tint: #41283a;
 
   --background: var(--paper);
   --foreground: var(--ink);
-  --card: #201d15;
+  --card: #28242c;
   --card-foreground: var(--ink);
-  --popover: #201d15;
+  --popover: #28242c;
   --popover-foreground: var(--ink);
   --primary: var(--ink);
-  --primary-foreground: #16140f;
+  --primary-foreground: #1e1b21;
   --secondary: var(--paper-2);
   --secondary-foreground: var(--ink);
   --muted: var(--paper-2);
@@ -75,7 +72,7 @@
   --accent: var(--paper-2);
   --accent-foreground: var(--ink);
   --destructive: var(--brand);
-  --destructive-foreground: #16140f;
+  --destructive-foreground: #1e1b21;
   --border: var(--hairline);
   --input: var(--hairline);
   --ring: var(--brand);
@@ -112,14 +109,14 @@
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
   --color-brand-tint: var(--brand-tint);
-  --color-grid: var(--grid);
-  --color-grid-strong: var(--grid-strong);
 
-  --font-sans: "Libre Franklin Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: "Libre Franklin Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  /* the accent serif, used for the italic "accent word" in headings (see D37) */
-  --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* One family, two widths. Anek is drawn by Ek Type in Mumbai and has a width
+     axis: headings run wide, running text sits at normal. */
+  --font-sans: "Anek Latin Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anek Latin Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Only for things that are physically printed or written by hand. */
+  --font-receipt: "B612 Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-hand: "Patrick Hand", "Comic Sans MS", sans-serif;
 
   --radius-sm: calc(var(--radius) - 1px);
   --radius-md: var(--radius);
@@ -134,7 +131,7 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   body {
     margin: 0;
@@ -142,6 +139,8 @@
     background: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.5;
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -174,26 +173,21 @@
     max-width: 68ch;
   }
 
-  /* The working grid, the spatial system everything pins to. */
-  .draft-grid {
-    background-image:
-      linear-gradient(var(--color-grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
-    background-size: var(--grid-size, 32px) var(--grid-size, 32px);
-    background-position: var(--grid-origin-x, 0) var(--grid-origin-y, 0);
+  /* Headings: wide, heavy, sentence case. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 125%;
+    letter-spacing: -0.025em;
+    line-height: 0.98;
+    text-wrap: balance;
   }
-  .draft-grid-strong {
-    background-image:
-      linear-gradient(var(--color-grid-strong) 1px, transparent 1px),
-      linear-gradient(90deg, var(--color-grid-strong) 1px, transparent 1px);
-    background-size: var(--grid-size, 32px) var(--grid-size, 32px);
-  }
-
-  .no-scrollbar {
-    scrollbar-width: none;
-  }
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
+  .title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: 112%;
+    letter-spacing: -0.012em;
+    line-height: 1.12;
   }
 }
 
@@ -220,15 +214,15 @@
   width: 30px;
   border: 1.5px solid #fff;
   transition:
-    height 0.22s cubic-bezier(0.16, 0.84, 0.3, 1),
-    width 0.22s cubic-bezier(0.16, 0.84, 0.3, 1),
+    height 0.22s var(--ease-mech),
+    width 0.22s var(--ease-mech),
     opacity 0.2s ease;
 }
 .cursor-dot {
   height: 7px;
   width: 7px;
   background: #fff;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease, scale 0.2s ease;
 }
 .cursor-ring[data-hover='true'] {
   height: 52px;
@@ -239,49 +233,28 @@
   width: 22px;
 }
 
-/* Music marquee: steady auto-scroll, pauses on hover. */
-.marquee {
-  position: relative;
-  width: 100%;
+/* Records: a disc sits in each sleeve and slides out when you reach for it. */
+.record__disc {
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--paper) 0 3%, transparent 3.4%),
+    radial-gradient(circle, var(--brand) 0 17%, transparent 17.4%),
+    conic-gradient(from 20deg, transparent 0 8%, rgba(255, 255, 255, 0.2) 12%, transparent 17% 50%, rgba(255, 255, 255, 0.16) 60%, transparent 67%),
+    repeating-radial-gradient(circle, #19171b 0 1.5px, #252228 1.5px 3px);
+  transition: transform 0.6s var(--ease-mech);
 }
-.marquee-track {
-  display: flex;
-  gap: 1.5rem;
-  width: max-content;
-  animation: marquee-scroll var(--marquee-duration, 95s) linear infinite;
+.record:hover .record__disc,
+.record:focus-visible .record__disc {
+  transform: translateX(34%) rotate(110deg);
 }
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
+.record__sleeve {
+  transition: transform 0.6s var(--ease-mech);
 }
-@keyframes marquee-scroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-  }
-}
-
-/* Page entrance: motion-blur into focus, on load and reload. */
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    filter: blur(14px);
-    transform: scale(1.012);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
-    transform: none;
-  }
-}
-.page-enter {
-  animation: page-enter 0.8s cubic-bezier(0.16, 0.84, 0.3, 1) both;
+.record:hover .record__sleeve,
+.record:focus-visible .record__sleeve {
+  transform: translateX(-7%) rotate(-2deg);
 }
 
 /* Nav link highlight: a filled box wipes in left-to-right on hover. */
@@ -295,7 +268,7 @@
   inset: -0.4em -0.7em;
   z-index: -1;
   border-radius: 0.4rem;
-  background: color-mix(in oklab, var(--color-ink) 12%, transparent);
+  background: color-mix(in oklab, currentColor 12%, transparent);
   transform: scaleX(0);
   transform-origin: right center;
   transition: transform 0.5s cubic-bezier(0.2, 1, 0.36, 1);
@@ -306,60 +279,37 @@
   transform-origin: left center;
 }
 
-/* CTA button hover: the label scrolls up to an identical copy while the icon
-   flies out top-right and a fresh one slides in from the bottom-left. */
-.cta-marquee {
-  --cta-ease: cubic-bezier(0.16, 1, 0.35, 1);
-}
-.cta-marquee__clip {
-  display: inline-flex;
-  overflow: hidden;
-  line-height: 1.1;
-}
-.cta-marquee__label {
-  display: inline-block;
-  transition: transform 0.5s var(--cta-ease);
-  text-shadow: 0 1.1em 0 currentColor;
-}
-.cta-marquee:hover .cta-marquee__label {
-  transform: translateY(-1.1em);
-}
-.cta-marquee__icon {
+/* Toolkit folders. The ones used on a project here have its cover filed inside,
+   and it slides up out of the folder when you reach for it. */
+.folder__icon {
   position: relative;
-  display: inline-grid;
-  place-items: center;
-  overflow: hidden;
+  z-index: 1;
+  filter: drop-shadow(0 8px 12px rgba(27, 25, 30, 0.2));
+  transition: transform 0.5s var(--ease-mech);
+  transform-origin: 50% 100%;
 }
-.cta-marquee__icon svg {
-  transition: transform 0.5s var(--cta-ease);
+.folder:is(:hover, :focus-visible, [data-open='true']) .folder__icon {
+  transform: perspective(420px) rotateX(-20deg);
 }
-.cta-marquee__icon svg:nth-child(2) {
+.folder__sheet {
   position: absolute;
-  inset: 0;
-  margin: auto;
-  transform: translate(-160%, 160%);
+  left: 50%;
+  bottom: 12%;
+  width: 62%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 3px solid #fff;
+  border-radius: 3px;
+  box-shadow: 0 3px 8px rgba(27, 25, 30, 0.3);
+  opacity: 0;
+  transform: translate(-50%, 0) scale(0.9);
+  transition:
+    transform 0.55s var(--ease-mech),
+    opacity 0.15s ease;
 }
-.cta-marquee:hover .cta-marquee__icon svg:nth-child(1) {
-  transform: translate(160%, -160%);
-}
-.cta-marquee:hover .cta-marquee__icon svg:nth-child(2) {
-  transform: translate(0, 0);
-}
-
-/* Toolkit folders: an illustrated folder per tool, lifted on hover. */
-.folder img {
-  filter: drop-shadow(0 8px 14px rgba(35, 32, 26, 0.16));
-  transition: transform 0.5s cubic-bezier(0.16, 0.84, 0.3, 1);
-  will-change: transform;
-}
-.folder:hover img {
-  transform: translateY(-6px) rotate(-2deg);
-}
-.folder:hover figcaption {
-  color: var(--color-brand-strong);
-}
-.dark .folder img {
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
+.folder:is(:hover, :focus-visible, [data-open='true']) .folder__sheet {
+  opacity: 1;
+  transform: translate(calc(-50% + var(--fan-x)), -78%) rotate(var(--fan-r));
 }
 
 /* Things I like: a wallpaper desk with draggable stickers. Sizes scale with
@@ -382,6 +332,8 @@
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.3));
   animation: sticker-drift 7s ease-in-out infinite alternate;
 }
+/* Nothing drifts while it is off screen. */
+[data-idle='true'] .sticker img,
 .sticker:hover img,
 .sticker:active img {
   animation-play-state: paused;
@@ -411,7 +363,7 @@
    shadow is a drop-shadow on the world and follows the teeth. */
 .receipt-world {
   position: relative;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.12)) drop-shadow(0 28px 40px rgba(35, 32, 26, 0.28));
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.12)) drop-shadow(0 28px 40px rgba(27, 25, 30, 0.28));
 }
 /* The crumple is a large, faint wash: any darker and the print stops being
    comfortable to read, which is the whole point of a receipt. */
@@ -422,10 +374,6 @@
   background-size: 900px 900px;
   background-blend-mode: multiply;
   color: #1c1913;
-}
-.receipt-stub {
-  rotate: 2.2deg;
-  transform-origin: 30% 0;
 }
 .receipt-paper::after,
 .receipt-stub::after {
@@ -506,7 +454,7 @@
   background: #fbf8f1;
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.18),
-    0 16px 28px -14px rgba(35, 32, 26, 0.45);
+    0 16px 28px -14px rgba(27, 25, 30, 0.45);
 }
 .pinned--polaroid {
   padding: 6px 6px 26px;
@@ -523,11 +471,10 @@
   right: 0;
   bottom: 7px;
   text-align: center;
-  font-family: var(--font-mono);
-  font-size: 0.58rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #6d6454;
+  font-family: var(--font-hand);
+  font-size: 0.95rem;
+  line-height: 1;
+  color: #3b3640;
 }
 .pinned__tape {
   position: absolute;
@@ -537,7 +484,7 @@
   height: 20px;
   transform: translateX(-50%) rotate(-3deg);
   background: rgba(255, 252, 240, 0.55);
-  border: 1px solid rgba(35, 32, 26, 0.12);
+  border: 1px solid rgba(27, 25, 30, 0.12);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
   z-index: 2;
 }
@@ -556,57 +503,55 @@
   z-index: 2;
 }
 
-/* Contact postcards: two scanned cards laid on the paper. The shadow follows
-   the torn edge (drop-shadow, not box-shadow) and a card straightens and lifts
-   when picked up. Transform only; the image is never dimmed or blurred. */
-.postcard {
-  --tilt: 0deg;
-  display: block;
-  margin: 0;
-  transform: rotate(var(--tilt));
-  transition: transform 0.6s cubic-bezier(0.16, 0.84, 0.3, 1);
-  will-change: transform;
+/* Two mediums: the sibling card turns over to a photo while one is picked.
+   Words are the resting side. */
+.turn {
+  perspective: 1400px;
 }
-.postcard img {
+.turn__inner {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--ease-mech);
+}
+.turn__inner.is-on {
+  transform: rotateY(180deg);
+}
+.turn__face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.turn__face--back {
+  transform: rotateY(180deg);
+}
+
+/* 3D stages. The canvas fades in over its flat stand-in once it has drawn, so
+   there is never an empty box where a picture should be. */
+.stage-canvas {
   display: block;
   width: 100%;
-  height: auto;
-  filter: drop-shadow(0 1px 1px rgba(35, 32, 26, 0.22))
-    drop-shadow(0 22px 34px rgba(35, 32, 26, 0.26));
-}
-.dark .postcard img {
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6))
-    drop-shadow(0 26px 40px rgba(0, 0, 0, 0.6));
-}
-.postcard--front {
-  --tilt: -2deg;
-}
-.postcard--back {
-  --tilt: 1.5deg;
-}
-.postcard:hover,
-.postcard-link:hover .postcard,
-.postcard-link:focus-visible .postcard {
-  transform: rotate(0deg) translateY(-8px);
-}
-
-/* Two mediums: the sibling card becomes a photo while one card is hovered.
-   Photo is an overlay that only exists during hover; text is the resting state. */
-.apart-photo {
+  height: 100%;
   opacity: 0;
-  transform: scale(1.04);
-  transition:
-    opacity 0.35s ease,
-    transform 0.7s cubic-bezier(0.16, 0.84, 0.3, 1);
+  /* Sideways drags turn the object, vertical ones still scroll the page. */
+  touch-action: pan-y;
+  transition: opacity 0.5s ease;
+  cursor: grab;
+}
+.stage-canvas[data-ready='true'] {
+  opacity: 1;
+}
+.stage-canvas[data-held='true'] {
+  cursor: grabbing;
+}
+.stage-flat {
+  transition: opacity 0.5s ease;
+}
+.stage-flat[data-ready='true'] {
+  opacity: 0;
   pointer-events: none;
 }
-.apart-photo.is-on {
-  opacity: 1;
-  transform: none;
-}
 
-/* Case-study entrance: the title rises out of a mask, meta fades up, and the
-   cover clips open with a slow settle. Compositor-driven, so it survives rAF
+/* Case-study entrance: the title rises out of a mask, meta fades up. Compositor-driven, so it survives rAF
    throttling and can never leave content stuck hidden. */
 @keyframes cs-rise {
   from {
@@ -626,110 +571,49 @@
     transform: none;
   }
 }
-@keyframes cs-cover {
-  from {
-    clip-path: inset(100% 0 0 0);
-    transform: scale(1.06);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-    transform: scale(1);
-  }
-}
 .cs-rise {
-  animation: cs-rise 1.05s cubic-bezier(0.16, 0.84, 0.3, 1) backwards;
-}
-/* The case-study title is the subject of its own page, so it is set larger
-   than the homepage hero rather than smaller than it. */
-.cs-title {
-  font-size: clamp(2.5rem, 9vw, 7.5rem);
+  animation: cs-rise 1.05s var(--ease-mech) backwards;
 }
 .cs-fade {
-  animation: cs-fade 0.8s cubic-bezier(0.16, 0.84, 0.3, 1) backwards;
+  animation: cs-fade 0.8s var(--ease-mech) backwards;
 }
-.cs-cover {
-  animation: cs-cover 1.2s cubic-bezier(0.16, 0.84, 0.3, 1) 0.2s backwards;
-  will-change: clip-path, transform;
+/* Selected work: the whole section takes the colour of the project in hand. */
+.work {
+  background: var(--work-bg);
+  color: var(--work-ink);
+  transition:
+    background-color 0.55s var(--ease-mech),
+    color 0.35s var(--ease-mech);
 }
-
-/* The work index: full-width project rows at hero scale. The hovered row stays
-   lit while its siblings recede, and (on fine pointers only) the cover rides
-   the cursor. Every resting state here is the visible one: the dim, the lift
-   and the panel are all hover-driven, so with JS dead the list still reads. */
 .work-row__title {
-  /* Tops out at the hero's own max size: the work is set as loud as the name,
-     never louder. */
-  font-size: clamp(2rem, 7vw, 6rem);
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 78%;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-size: clamp(2.1rem, 4.1vw, 4rem);
+  opacity: 0.62;
   transition:
-    transform 0.55s var(--ease-mech),
-    color 0.35s var(--ease-mech);
-}
-.work-row {
-  transition: opacity 0.45s var(--ease-mech);
-}
-.work-index[data-active='true'] .work-row[data-dim='true'] {
-  opacity: 0.3;
-}
-.work-row:hover .work-row__title,
-.work-row:focus-visible .work-row__title {
-  transform: translateX(1.5rem);
-  color: var(--brand);
-}
-.work-row:hover .work-row__index,
-.work-row:focus-visible .work-row__index {
-  color: var(--brand);
-}
-.work-row__index {
-  transition: color 0.35s var(--ease-mech);
-}
-.work-row__arrow {
-  transition:
-    transform 0.45s var(--ease-mech),
-    background-color 0.35s var(--ease-mech),
-    border-color 0.35s var(--ease-mech),
-    color 0.35s var(--ease-mech);
-}
-.work-row:hover .work-row__arrow,
-.work-row:focus-visible .work-row__arrow {
-  transform: translateX(0.35rem);
-  border-color: var(--brand);
-  background: var(--brand);
-  color: #fff;
+    font-stretch 0.5s var(--ease-mech),
+    opacity 0.3s ease;
 }
 .work-row:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 4px;
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
-
-/* The cursor-borne cover. Sits above the nav but below the custom cursor and
-   the route mask. Pointer-events off so it never eats a click on the row. */
-.work-panel {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 60;
-  width: clamp(15rem, 24vw, 23rem);
-  aspect-ratio: 4 / 3;
-  pointer-events: none;
-  opacity: 0;
-  scale: 0.94;
-  transition:
-    opacity 0.45s var(--ease-mech),
-    scale 0.45s var(--ease-mech);
-  will-change: transform;
+@media (min-width: 1024px) {
+  .work-row[data-active='true'] .work-row__title {
+    font-stretch: 125%;
+    opacity: 1;
+  }
 }
-.work-panel[data-show='true'] {
-  opacity: 1;
-  scale: 1;
-}
-.work-panel__item {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 0.35s var(--ease-mech);
-}
-.work-panel__item[data-active='true'] {
-  opacity: 1;
+@media (max-width: 1023px) {
+  .work-row__title {
+    font-size: 1.75rem;
+    font-stretch: 100%;
+    opacity: 1;
+  }
 }
 
 /* Route mask: bar-wipe transition between project pages. Covers the screen
@@ -757,11 +641,11 @@
 }
 .route-mask-bar--cover {
   transform-origin: bottom;
-  animation: route-mask-cover 0.5s cubic-bezier(0.16, 0.84, 0.3, 1) both;
+  animation: route-mask-cover 0.5s var(--ease-mech) both;
 }
 .route-mask-bar--reveal {
   transform-origin: top;
-  animation: route-mask-reveal 0.5s cubic-bezier(0.16, 0.84, 0.3, 1) both;
+  animation: route-mask-reveal 0.5s var(--ease-mech) both;
 }
 
 /* First-load intro: the wrong portfolio opens on an old screen, then shatters.
@@ -906,34 +790,11 @@
   }
 }
 
-/* Hero print: the card tilts like something pinned up, straightens when you
-   reach for it, and carries the shadow of the whole composite (photo + frame). */
+/* The flat hero print, shown until (or instead of) the 3D one. */
 .polaroid {
-  --tilt: -3deg;
-  transform: rotate(var(--tilt));
-  transition: transform 0.6s cubic-bezier(0.16, 0.84, 0.3, 1);
-  will-change: transform;
-  filter: drop-shadow(0 1px 1px rgba(35, 32, 26, 0.25))
-    drop-shadow(0 24px 36px rgba(35, 32, 26, 0.3));
-}
-.dark .polaroid {
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6))
-    drop-shadow(0 26px 40px rgba(0, 0, 0, 0.6));
-}
-.polaroid:hover {
-  transform: rotate(0deg) translateY(-6px);
-}
-.polaroid-tape {
-  position: absolute;
-  top: -14px;
-  left: 50%;
-  width: 34%;
-  height: 30px;
-  transform: translateX(-50%) rotate(-3deg);
-  background: rgba(255, 252, 240, 0.5);
-  border: 1px solid rgba(35, 32, 26, 0.12);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-  z-index: 2;
+  transform: rotate(-3deg);
+  filter: drop-shadow(0 1px 1px rgba(27, 25, 30, 0.25))
+    drop-shadow(0 24px 36px rgba(27, 25, 30, 0.3));
 }
 
 /* Hero content reveal: visible by default (so it never depends on JS to
@@ -941,26 +802,12 @@
    it rises in once the shards start to fall. */
 .hero-stagger {
   transition:
-    opacity 0.7s cubic-bezier(0.16, 0.84, 0.3, 1),
-    transform 0.7s cubic-bezier(0.16, 0.84, 0.3, 1);
+    opacity 0.7s var(--ease-mech),
+    transform 0.7s var(--ease-mech);
 }
 .hero-intro[data-hero-ready='false'] .hero-stagger {
   opacity: 0;
   transform: translateY(18px);
-}
-
-/* Hero placeholder: a slow, gentle float. */
-@keyframes hero-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-.hero-float {
-  animation: hero-float 6s ease-in-out infinite;
 }
 
 /* Machine easing, mechanical, torqued, never sprung. */

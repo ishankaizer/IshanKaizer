@@ -1,6 +1,6 @@
 # Ishan Kaizer, Portfolio
 
-Product · UX/UI · Industrial Design portfolio. Built to convince a hiring
+Product, UX/UI and industrial design portfolio. Built to convince a hiring
 manager, in 30 to 60 seconds, that this is an exceptional designer: timeless
 editorial craft, optimized for the hire, not for design-community applause.
 
@@ -12,6 +12,7 @@ change only what was asked, motion robustness) and the documentation map into
 
 - **React 19** + **TypeScript** + **Vite**
 - **Tailwind CSS v4** (`@tailwindcss/vite`), configured in CSS, token-based
+- **three.js** for the 3D objects, loaded on demand, see [`docs/3d.md`](./docs/3d.md)
 - **Framer Motion**, restrained, reduced-motion-aware
 - **React Router**, home + `/work/:slug` case studies
 - **shadcn/ui** primitives (Button, Badge) on the brand tokens
@@ -36,14 +37,15 @@ out of source photos and build generated textures; see
 src/
   components/
     ui/         shadcn primitives (Button, Badge) bound to brand tokens
-    common/     Container, Section, Reveal, Pinned, Marquee, WorkCard, Seo, ...
+    common/     Container, Section, WorkIndex, Pinned, Seo, ...
     layout/     Nav, Footer (also the Contact section), RootLayout, CustomCursor, ThemeToggle
     case/       case-study presentation pieces (SlideGallery, ...)
-    draft/      Assemble, the signature motion primitive
+    three/      canvases and the hook that loads 3D scenes
     theme/      theme context + provider
   data/         site, projects, experience, about, music, likes, case-studies/*
   pages/        home, case-study, not-found
   sections/     homepage sections (hero, selected-work, about, experience, apart, skills, likes, ...)
+  three/        the 3D scenes, one toy per project
   types/        shared types
   index.css     design tokens + all bespoke CSS animation
 ```
@@ -61,8 +63,8 @@ full map, including how to add a project, a sticker, or a wallpaper.
 ## Drop-in assets (replace placeholders)
 
 - `public/resume.pdf`, résumé (linked from the nav + hero)
-- `public/about/portrait.jpg`, portrait (monogram shows until then)
-- `public/projects/<slug>/cover.jpg`, project covers, and
+- `public/about/portrait.webp`, portrait (monogram shows until then)
+- `public/projects/<slug>/cover.webp`, project covers, and
   `public/projects/<slug>/slides/NN.webp` for a full deck
 - `public/hero/`, `public/experience/`, `public/likes/`, `public/tools/`,
   `public/stickers/`, `public/contact/`, ready to use, replace to restyle

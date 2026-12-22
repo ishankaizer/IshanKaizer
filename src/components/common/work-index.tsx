@@ -1,196 +1,75 @@
-import { useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
+import { Container } from '@/components/common/container'
+import { ProjectStage } from '@/components/three/project-stage'
 import type { Project } from '@/types'
-import { ProjectCover } from './project-cover'
-import { Reveal } from './reveal'
-import { useRouteMaskNavigate } from './route-mask'
+import { ProjectLink } from './project-link'
 
 /**
- * The work index: every project is a full-width row, set at hero scale so the
- * work reads as the subject rather than as a thumbnail.
- *
- * On a fine pointer the cover rides the cursor and the hovered row alone stays
- * lit. On a coarse pointer, or under reduced motion, the covers render inline
- * instead: the work is never locked behind an interaction the visitor cannot
- * perform. Titles and metadata are always visible in every mode, so a failed
- * script can only ever cost the imagery, never the content.
+ * Every project as an object on one bench. Pointing at (or tabbing to) a name
+ * brings its object out and turns the section that project's colour; clicking
+ * the name opens the project. Without a hovering pointer, the arrows step
+ * through the objects and the names below are plain links.
  */
 export function WorkIndex({ projects }: { projects: Project[] }) {
-  const [fine, setFine] = useState(false)
-  const [active, setActive] = useState<number | null>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
-  const reduce = useReducedMotion()
-
-  // A cursor-borne panel only makes sense where there is a cursor, and only
-  // for visitors who accept movement. Everyone else gets the covers inline.
-  const hoverMode = fine && !reduce
-
-  useEffect(() => {
-    const mq = window.matchMedia('(pointer: fine)')
-    const sync = () => setFine(mq.matches)
-    sync()
-    mq.addEventListener('change', sync)
-    return () => mq.removeEventListener('change', sync)
-  }, [])
-
-  useEffect(() => {
-    if (!hoverMode) return
-    const panel = panelRef.current
-    if (!panel) return
-
-    let tx = window.innerWidth / 2
-    let ty = window.innerHeight / 2
-    let px = tx
-    let py = ty
-    let raf = 0
-
-    // Same mechanical smoothing as CustomCursor: the panel trails the pointer
-    // rather than snapping to it.
-    const render = () => {
-      px += (tx - px) * 0.12
-      py += (ty - py) * 0.12
-      panel.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%)`
-      raf = requestAnimationFrame(render)
-    }
-    raf = requestAnimationFrame(render)
-
-    const onMove = (e: MouseEvent) => {
-      tx = e.clientX
-      ty = e.clientY
-    }
-    window.addEventListener('mousemove', onMove, { passive: true })
-    return () => {
-      cancelAnimationFrame(raf)
-      window.removeEventListener('mousemove', onMove)
-    }
-  }, [hoverMode])
+  const [active, setActive] = useState(0)
+  const project = projects[active]
+  const step = (by: number) => setActive((i) => (i + by + projects.length) % projects.length)
+  const round = 'grid size-12 place-items-center rounded-full border-2 border-current transition-transform active:scale-95'
 
   return (
-    <div className="work-index" data-active={active !== null}>
-      <ol>
-        {projects.map((project, i) => {
-          const isExternal = Boolean(project.external)
-          const href = isExternal ? project.external! : `/work/${project.slug}`
-          const label = `${project.title}, ${isExternal ? 'open live site' : 'read case study'}`
-          return (
-            <li key={project.slug}>
-              <Reveal delay={Math.min(i, 3) * 0.06}>
-                <WorkRow
-                  project={project}
-                  index={i}
-                  href={href}
-                  label={label}
-                  isExternal={isExternal}
-                  dimmed={active !== null && active !== i}
-                  showCoverInline={!hoverMode}
-                  onEnter={() => setActive(i)}
-                  onLeave={() => setActive(null)}
-                />
-              </Reveal>
-            </li>
-          )
-        })}
-      </ol>
-
-      {hoverMode && (
-        <div ref={panelRef} className="work-panel" data-show={active !== null} aria-hidden>
-          {projects.map((project, i) => (
-            <div key={project.slug} className="work-panel__item" data-active={active === i}>
-              <ProjectCover
-                slug={project.slug}
-                title={project.title}
-                src={project.cover}
-                position={project.coverPosition}
-                className="size-full"
-              />
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
-
-interface WorkRowProps {
-  project: Project
-  index: number
-  href: string
-  label: string
-  isExternal: boolean
-  dimmed: boolean
-  showCoverInline: boolean
-  onEnter: () => void
-  onLeave: () => void
-}
-
-function WorkRow({
-  project,
-  index,
-  href,
-  label,
-  isExternal,
-  dimmed,
-  showCoverInline,
-  onEnter,
-  onLeave,
-}: WorkRowProps) {
-  const maskNavigate = useRouteMaskNavigate()
-
-  const external = isExternal
-    ? { target: '_blank', rel: 'noopener noreferrer' as const }
-    : {}
-
-  return (
-    <a
-      href={href}
-      aria-label={label}
-      {...external}
-      onMouseEnter={onEnter}
-      onMouseLeave={onLeave}
-      onClick={(e) => {
-        if (isExternal) return
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-        e.preventDefault()
-        maskNavigate(href)
-      }}
-      data-dim={dimmed}
-      className="work-row group block border-t border-hairline py-8 focus-visible:outline-none sm:py-10"
+    <section
+      id="work"
+      className="work scroll-mt-16"
+      style={{ '--work-bg': project.toy?.ground, '--work-ink': project.toy?.ink } as React.CSSProperties}
     >
-      <div className="flex items-center justify-between gap-6">
-        <div className="flex min-w-0 items-baseline gap-4 sm:gap-7">
-          <span className="work-row__index shrink-0 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-ink-mute sm:text-sm">
-            {String(index + 1).padStart(2, '0')}
-          </span>
-          <h3 className="work-row__title min-w-0 break-words text-balance font-display font-black uppercase leading-[0.9] tracking-tight text-ink sm:truncate">
-            {project.title}
-          </h3>
+      <Container className="grid gap-x-10 pb-16 pt-16 sm:pt-20 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-[auto_1fr] lg:pb-10 lg:pt-14">
+        <div>
+          <h2 className="display text-[clamp(2.5rem,6vw,5rem)] lg:text-[clamp(1.6rem,2.4vw,2.25rem)]">Selected work</h2>
+          <p className="mt-3 max-w-md text-lg">Pick one up. Drag to turn it, tap it to see what it does.</p>
         </div>
-        <div className="flex shrink-0 items-center gap-5">
-          <span
-            aria-hidden
-            className="work-row__arrow grid size-10 shrink-0 place-items-center rounded-full border border-hairline text-ink"
-          >
-            {isExternal ? <ArrowUpRight className="size-4" /> : <ArrowRight className="size-4" />}
-          </span>
+
+        <div className="mt-6 flex flex-col lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
+          <ProjectStage project={project} className="h-[min(110vw,30rem)] lg:h-auto lg:min-h-[26rem] lg:flex-1" />
+
+          <div className="mt-6 flex items-start gap-4 lg:mt-7">
+            <button type="button" aria-label="Previous project" onClick={() => step(-1)} className={round}>
+              <ArrowLeft className="size-5" />
+            </button>
+            <div className="min-h-[9.5rem] flex-1 text-center sm:min-h-[7.5rem]" aria-live="polite">
+              <p className="title text-2xl">{project.title}</p>
+              <p className="mx-auto mt-1 max-w-[46ch] leading-snug">{project.tagline}</p>
+              <ProjectLink
+                project={project}
+                className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-semibold underline decoration-2 underline-offset-4"
+              >
+                {project.external ? 'Visit the live site' : 'See the project'}
+                {project.external && <ArrowUpRight className="size-4" />}
+              </ProjectLink>
+            </div>
+            <button type="button" aria-label="Next project" onClick={() => step(1)} className={round}>
+              <ArrowRight className="size-5" />
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 pl-9 font-mono text-xs uppercase tracking-[0.14em] text-ink-mute sm:pl-[3.4rem]">
-        <span className="text-ink-soft">{project.disciplines.join(' / ')}</span>
-        <span aria-hidden className="h-px w-6 bg-hairline" />
-        <span>{project.role}</span>
-      </div>
-
-      {showCoverInline && (
-        <ProjectCover
-          slug={project.slug}
-          title={project.title}
-          src={project.cover}
-          position={project.coverPosition}
-          className="mt-6 aspect-[16/9] w-full border border-hairline"
-        />
-      )}
-    </a>
+        <ol className="mt-10 divide-y divide-current/20 border-y border-current/20 lg:mt-8 lg:flex lg:flex-col lg:justify-center lg:divide-y-0 lg:border-0">
+          {projects.map((p, i) => (
+            <li key={p.slug}>
+              <ProjectLink
+                project={p}
+                data-active={i === active}
+                onPointerEnter={(e) => e.pointerType === 'mouse' && setActive(i)}
+                onFocus={(e) => e.currentTarget.matches(':focus-visible') && setActive(i)}
+                className="work-row flex items-center justify-between gap-4 py-3.5 lg:py-[0.32em]"
+              >
+                <span className="work-row__title whitespace-nowrap">{p.title}</span>
+                <span className="text-right text-sm leading-tight lg:hidden">{p.disciplines[0]}</span>
+              </ProjectLink>
+            </li>
+          ))}
+        </ol>
+      </Container>
+    </section>
   )
 }

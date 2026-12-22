@@ -29,16 +29,16 @@ export function CopyButton({ value, label, className }: CopyButtonProps) {
     <button
       type="button"
       onClick={copy}
-      aria-label={`Copy ${label ?? value}`}
+      aria-live="polite"
       className={cn(
-        'inline-flex items-center gap-2 rounded-md border border-hairline px-3 py-2 font-mono text-sm text-ink transition-colors hover:bg-paper-2',
+        'inline-flex items-center gap-2 min-h-11 rounded-full border border-ink/25 px-4 font-semibold text-ink transition-colors hover:bg-ink hover:text-paper',
         className,
       )}
     >
       {copied ? (
-        <Check className="size-4 text-brand" />
+        <Check className="size-4" />
       ) : (
-        <Copy className="size-4 text-ink-mute" />
+        <Copy className="size-4" />
       )}
       <span>{copied ? 'Copied' : (label ?? value)}</span>
     </button>

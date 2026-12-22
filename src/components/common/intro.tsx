@@ -192,15 +192,15 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
 
       <p
         className={cn(
-          'absolute bottom-5 left-5 font-mono text-[0.68rem] uppercase tracking-[0.18em] transition-opacity duration-300 sm:bottom-7 sm:left-7',
+          'absolute bottom-5 left-5 font-receipt text-sm transition-opacity duration-300 sm:bottom-7 sm:left-7',
           shown && !breaking ? 'opacity-100' : 'opacity-0',
         )}
       >
         {wrong ? (
-          <span className="text-brand">wrong one.</span>
+          <span className="text-[#e48bb3]">wrong one.</span>
         ) : (
           <>
-            <span className="text-white/55">opening </span>
+            <span className="text-white/70">opening </span>
             <span className="text-white/90">portfolio_v1_FINAL(2).png</span>
             <span className="intro-cursor text-white/90">_</span>
           </>

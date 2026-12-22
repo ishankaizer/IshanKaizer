@@ -4,7 +4,7 @@ import { caseStudyBySlug } from './case-studies'
 /**
  * Card metadata lives here; long-form `study` content is attached from
  * ./case-studies by slug. Order defines the selected-work sequence.
- * Cover images resolve from /public/projects/<slug>.jpg when present.
+ * Cover images resolve from /public/projects/<slug>/cover.webp when present.
  */
 const base: Omit<Project, 'study'>[] = [
   {
@@ -14,7 +14,8 @@ const base: Omit<Project, 'study'>[] = [
     disciplines: ['UX/UI', 'Product'],
     role: 'UX Research & Product Design',
     featured: true,
-    cover: '/projects/park-it/cover.jpg',
+    cover: '/projects/park-it/cover.webp',
+    toy: { action: 'Book a spot', ground: '#b9f35f', ink: '#14170c' },
   },
   {
     slug: 'wellbell',
@@ -23,16 +24,18 @@ const base: Omit<Project, 'study'>[] = [
     disciplines: ['Industrial Design', 'UX/UI'],
     role: 'Industrial & Interaction Design',
     featured: true,
-    cover: '/projects/wellbell/cover.jpg',
+    cover: '/projects/wellbell/cover.webp',
+    toy: { action: 'Open the lid', ground: '#c5cff2', ink: '#1b2547' },
   },
   {
     slug: 'soul-ai',
     title: 'Soul AI',
-    tagline: 'Case study in progress, check back soon.',
+    tagline: 'A pocket device that puts every AI tool behind one dial, so switching between them stops breaking your flow.',
     disciplines: ['Product'],
     role: 'Product Design',
     featured: true,
-    cover: '/projects/soul-ai/cover.jpg',
+    cover: '/projects/soul-ai/cover.webp',
+    toy: { action: 'Turn the dial', ground: '#14162e', ink: '#e9ecff' },
   },
   {
     slug: 'materia',
@@ -41,7 +44,8 @@ const base: Omit<Project, 'study'>[] = [
     disciplines: ['Product', 'UX/UI', 'Visualization'],
     role: 'Product Design & Front-end',
     featured: true,
-    cover: '/projects/materia/cover.jpg',
+    cover: '/projects/materia/cover.webp',
+    toy: { action: 'Shuffle the samples', ground: '#d48f6c', ink: '#25100a' },
   },
   {
     slug: 'levelstretch',
@@ -50,7 +54,8 @@ const base: Omit<Project, 'study'>[] = [
     disciplines: ['Industrial Design', 'Product'],
     role: 'Industrial Design & IoT',
     featured: true,
-    cover: '/projects/levelstretch/cover.jpg',
+    cover: '/projects/levelstretch/cover.webp',
+    toy: { action: 'Hit a pothole', ground: '#ff83b7', ink: '#36091e' },
   },
   {
     slug: 'binkli',
@@ -60,8 +65,9 @@ const base: Omit<Project, 'study'>[] = [
     role: 'Design & Build',
     featured: true,
     external: 'https://binkli.vercel.app',
-    cover: '/projects/binkli/cover.jpg',
+    cover: '/projects/binkli/cover.webp',
     coverPosition: 'center',
+    toy: { action: 'Next effect', ground: '#ffcf3d', ink: '#241b00' },
   },
   {
     slug: 'divien',
@@ -71,8 +77,9 @@ const base: Omit<Project, 'study'>[] = [
     role: 'Product Design & Front-end',
     featured: true,
     external: 'https://divien.vercel.app/',
-    cover: '/projects/divien/cover.jpg',
+    cover: '/projects/divien/cover.webp',
     coverPosition: 'center',
+    toy: { action: 'Regrow it', ground: '#0d5680', ink: '#eef8ff' },
   },
   {
     slug: 'miscellaneous',
@@ -81,7 +88,8 @@ const base: Omit<Project, 'study'>[] = [
     disciplines: ['Branding', 'Graphic Design'],
     role: 'Graphic & Packaging Design',
     featured: true,
-    cover: '/projects/miscellaneous/cover.jpg',
+    cover: '/projects/miscellaneous/cover.webp',
+    toy: { action: 'Open the box', ground: '#422553', ink: '#f8ecff' },
   },
 ]
 

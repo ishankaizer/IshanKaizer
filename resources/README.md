@@ -4,7 +4,7 @@ What the site uses that did not start life in `src/`, where it came from, and
 where it ends up. Originals stay in the drop folder (`resources/inbox/`,
 tracked so they ride along with every push); this file is the record.
 
-## Experience receipt (section 03)
+## Experience receipt 
 
 | Asset on the site | Built from | Origin |
 |---|---|---|
@@ -28,17 +28,22 @@ photographs were kept whole and framed by `components/common/pinned.tsx`.
 
 | File | Treatment | Placed |
 |---|---|---|
-| `public/stickers/blob-hat.webp` | die-cut | Toolkit (05) |
-| `public/stickers/flip-phone.webp` | die-cut (rembg) | Toolkit (05) |
-| `public/stickers/frog-glitter.webp` | die-cut | on the receipt (03) |
-| `public/stickers/dog-heart.webp` | die-cut | on the receipt (03) |
-| `public/stickers/designer-badge.webp` | die-cut | on the receipt (03) |
-| `public/stickers/succeed-crazy.webp` | photo, taped | beside the receipt (03) |
-| `public/stickers/blob-cry.webp` | die-cut | What I do (04) |
-| `public/stickers/dolphins-key-to-life.webp` | photo, taped | About (02) |
-| `public/stickers/monkey-thinking.webp` | photo, polaroid | About (02) |
-| `public/stickers/deer-blessin.webp` | photo, pinned | Contact (07) |
-| `public/stickers/money-sign.webp` | photo, polaroid | Contact (07) |
+| `public/stickers/blob-hat.webp` | die-cut | Toolkit |
+| `public/stickers/flip-phone.webp` | die-cut (rembg) | Toolkit |
+| `public/stickers/frog-glitter.webp` | die-cut | on the receipt |
+| `public/stickers/dog-heart.webp` | die-cut | on the receipt |
+| `public/stickers/designer-badge.webp` | die-cut | on the receipt |
+| `public/stickers/succeed-crazy.webp` | photo, taped | beside the receipt |
+| `public/stickers/blob-cry.webp` | die-cut | What I do |
+| `public/stickers/dolphins-key-to-life.webp` | photo, taped | About |
+| `public/stickers/monkey-thinking.webp` | photo, polaroid | About |
+| `public/stickers/deer-blessin.webp` | photo, pinned | Contact |
+| `public/stickers/money-sign.webp` | photo, polaroid | Contact |
 
-Nothing was fetched from the internet by the build or by me; every texture is
-generated so there is no licence to track.
+
+## 3D textures and originals
+
+`public/3d` is lifted out of the project decks by `scripts/gen-3d-textures.py`.
+`resources/originals/` keeps the full-size photos and covers that the site now
+serves as smaller WebP files. `scripts/assets/` holds two static cuts of Anek
+Latin (SIL Open Font License, included) for the share image.

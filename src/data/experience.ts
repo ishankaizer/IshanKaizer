@@ -63,8 +63,8 @@ export const experience: ExperienceRole[] = [
   },
   {
     when: '2024 – 2025',
-    role: 'Design Team Member · Intern',
-    org: 'Riviera ’25 · Gravitas ’24 · CIPET Mysore',
+    role: 'Design Team Member, Intern',
+    org: 'Riviera ’25, Gravitas ’24, CIPET Mysore',
     points: [
       'Festival design teams and a plastics-engineering internship (CIPET, 2025).',
     ],
@@ -74,7 +74,7 @@ export const experience: ExperienceRole[] = [
     role: 'B.Des, Industrial Design',
     org: 'Vellore Institute of Technology',
     points: [
-      'Final year. Product design, visualization and UX/UI.',
+      'Product design, visualization and UX/UI.',
     ],
   },
 ]

@@ -8,7 +8,6 @@ const POSITION_CLASS = {
 } as const
 
 interface ProjectCoverProps {
-  slug: string
   title: string
   src?: string
   className?: string
@@ -23,7 +22,6 @@ interface ProjectCoverProps {
  * placeholder (so an absent asset still looks intentional, never broken).
  */
 export function ProjectCover({
-  slug,
   title,
   src,
   className,
@@ -62,11 +60,8 @@ export function ProjectCover({
                 'radial-gradient(120% 120% at 15% 0%, color-mix(in oklab, var(--brand) 14%, transparent), transparent 55%), linear-gradient(160deg, var(--paper-2), color-mix(in oklab, var(--ink) 6%, var(--paper-2)))',
             }}
           />
-          <span className="relative font-display text-4xl font-black uppercase tracking-tight text-ink/25 sm:text-5xl">
+          <span className="relative display text-4xl text-ink/40 sm:text-5xl">
             {title}
-          </span>
-          <span className="absolute bottom-4 left-4 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-ink-mute">
-            {slug}.jpg
           </span>
         </div>
       )}

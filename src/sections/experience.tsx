@@ -29,6 +29,8 @@ const PIN_VH = 70
 const TOP = 96 // below the sticky nav
 const TEETH = 26
 
+const canPull = typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches
+
 const mech = cubicBezier(0.16, 0.84, 0.3, 1)
 
 /** A serrated edge as a clip-path, teeth along the bottom (or the top). */
@@ -67,14 +69,14 @@ function Row({ role, index }: { role: ExperienceRole; index: number }) {
     <span className="grid w-full grid-cols-[2.4ch_1fr] gap-x-4 text-left sm:grid-cols-[2.4ch_1fr_auto]">
       <span>{String(index + 1).padStart(2, '0')}</span>
       <span className="min-w-0">
-        <span className="block font-semibold">{role.role}</span>
+        <span className="block font-bold">{role.role}</span>
         <span className="block text-[0.92em] opacity-80">
           {role.org}
           {role.location ? `, ${role.location}` : ''}
         </span>
-        <span className="mt-1 block text-[0.88em] opacity-70 sm:hidden">{role.when}</span>
+        <span className="mt-1 block text-[0.88em] opacity-80 sm:hidden">{role.when}</span>
         {foldable && (
-          <span className="mt-1 block text-[0.85em] tracking-[0.08em] opacity-60">
+          <span className="mt-1 block text-[0.85em] tracking-[0.08em] opacity-80">
             [{open ? '-' : '+'}] {open ? 'fold' : 'details'}
           </span>
         )}
@@ -115,12 +117,58 @@ function Rule() {
   return <span aria-hidden className="receipt-rule my-3 block" />
 }
 
+/**
+ * The customer copy. Pull it down past the perforation and it tears off, which
+ * hands over the résumé; a plain click or Enter does the same.
+ */
+function Stub() {
+  const [torn, setTorn] = useState(false)
+  const pulled = useRef(false)
+  return (
+    <motion.a
+      href={site.resumeUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      draggable={false}
+      drag={canPull}
+      dragSnapToOrigin
+      dragConstraints={{ left: -60, right: 60, top: 0, bottom: 90 }}
+      dragElastic={0.25}
+      whileDrag={{ rotate: 7 }}
+      animate={torn ? { rotate: -4.5, marginTop: 34 } : { rotate: 0, marginTop: -2 }}
+      transition={{ type: 'spring', stiffness: 170, damping: 14 }}
+      onDragStart={() => (pulled.current = true)}
+      onDragEnd={(_, info) => {
+        if (info.offset.y > 46) {
+          setTorn(true)
+          window.open(site.resumeUrl, '_blank', 'noopener')
+        }
+        window.setTimeout(() => (pulled.current = false))
+      }}
+      onClick={(e) => {
+        if (pulled.current) e.preventDefault()
+        else setTorn(true)
+      }}
+      className="receipt-stub relative mx-auto block w-[72%]"
+      style={{ clipPath: tear('top') }}
+    >
+      <span className="receipt-body block px-6 pb-7 pt-8 text-center font-receipt text-[0.86rem] uppercase leading-snug sm:text-[0.95rem]">
+        <span className="block font-bold">Customer copy</span>
+        <span className="mt-1 block">{torn ? 'Thanks. Résumé opened.' : 'Tear off for my résumé'}</span>
+        <span className="mt-3 block opacity-75">
+          Still printing<span className="receipt-cursor" aria-hidden>_</span>
+        </span>
+      </span>
+    </motion.a>
+  )
+}
+
 function Receipt() {
   return (
     <div className="receipt-world">
       <div className="receipt-paper relative" style={{ clipPath: tear('bottom') }}>
-        <div className="receipt-body px-7 pb-12 pt-10 font-mono text-[0.86rem] uppercase leading-snug tracking-[0.02em] sm:px-9 sm:text-[0.95rem]">
-          <p className="text-center font-display text-[2.6rem] font-black uppercase leading-none tracking-tight sm:text-[3rem]">
+        <div className="receipt-body px-7 pb-12 pt-10 font-receipt text-[0.86rem] uppercase leading-snug tracking-[0.02em] sm:px-9 sm:text-[0.95rem]">
+          <p className="text-center display text-[2.8rem] normal-case leading-none sm:text-[3.4rem]">
             Receipt
           </p>
           <p className="mt-1.5 text-center">Experience, 2022 to present</p>
@@ -144,7 +192,7 @@ function Receipt() {
             <span>Item count:</span>
             <span>{String(experience.length).padStart(2, '0')}</span>
           </p>
-          <p className="flex justify-between font-semibold">
+          <p className="flex justify-between font-bold">
             <span>Total:</span>
             <span>{receipt.total}</span>
           </p>
@@ -155,22 +203,13 @@ function Receipt() {
           <p className="mt-7 text-center">{receipt.thanks}</p>
           <span aria-hidden className="receipt-barcode mx-auto mt-4 block h-14 w-[82%]" />
           <p className="mt-2 text-center text-[0.9em] normal-case">{site.url.replace('https://', '')}</p>
-          <p className="mt-8 text-center text-[0.8em] tracking-[0.2em] opacity-60">
-            &#10218; tear here &#10219;
+          <p className="mt-8 text-center text-[0.9em] opacity-80">
+            tear here
           </p>
         </div>
       </div>
 
-      {/* The stub, torn off along the perforation and left hanging askew. */}
-      <div className="receipt-stub relative mx-auto mt-2 w-[72%]" style={{ clipPath: tear('top') }}>
-        <div className="receipt-body px-6 pb-6 pt-8 text-center font-mono text-[0.7rem] uppercase leading-snug tracking-[0.14em] sm:text-[0.74rem]">
-          <p className="font-semibold">Customer copy</p>
-          <p className="mt-1 opacity-70">Keep for your records. No refunds.</p>
-          <p className="mt-3 opacity-60">
-            Still printing<span className="receipt-cursor" aria-hidden>_</span>
-          </p>
-        </div>
-      </div>
+      <Stub />
 
       {/* Margins only, never over the print. */}
       <Pinned src="/stickers/frog-glitter.webp" className="hidden w-28 lg:block" tilt={14} />
@@ -216,22 +255,13 @@ export function Experience() {
   return (
     <section
       id="experience"
-      className="scroll-mt-24 border-t border-hairline"
+      className="scroll-mt-16"
       style={{ paddingBottom: tail + 112 }}
     >
       <Container className="pt-20 sm:pt-28 lg:pt-32">
         <SectionHeader
-          index="03"
-          eyebrow="Experience"
-          title={
-            <>
-              Where I&rsquo;ve{' '}
-              <span className="font-serif font-normal normal-case italic text-brand">
-                put in the reps.
-              </span>
-            </>
-          }
-          description="Tap a line item for the details."
+          title="Where I’ve put in the reps"
+          description="Tap a line for the details. The end tears off."
         />
       </Container>
 
