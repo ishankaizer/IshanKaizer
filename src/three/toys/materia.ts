@@ -1,7 +1,7 @@
 import { Group, type Mesh } from 'three'
 import { paint, plastic, seeded, slab } from '../make'
 import { fitUv } from '../make'
-import { Spring } from '../spring'
+import { Spring } from '@/lib/spring'
 import { phone } from './phone'
 import type { BuildToy } from './types'
 

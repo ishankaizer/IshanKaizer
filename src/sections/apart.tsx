@@ -21,7 +21,7 @@ export function Apart() {
         className="right-6 top-20 hidden w-24 sm:block lg:right-20 lg:top-28 lg:w-28"
         tilt={-8}
       />
-      <SectionHeader title="What I do" description="Pick one to see me at the other." />
+      <SectionHeader title="What I do" description="Pick one. That’s me on the other card." />
 
       <div className="mt-12 grid gap-5 md:grid-cols-2 md:gap-6">
         {philosophies.map((p, i) => {

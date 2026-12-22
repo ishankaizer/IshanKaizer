@@ -1,13 +1,13 @@
 import type { CaseStudy } from '@/types'
 
 export const wellbell: CaseStudy = {
-  hook: 'A connected pill dispenser for seniors. I designed both the physical product and its interaction model so the right dose happens at the right time, with a caregiver watching from afar.',
+  hook: 'A smart pill box for older people. It reminds them what to take and when, and family can check in from far away. I designed the box and how it works.',
   overview: {
     team: 'Industrial design, UX, prototyping',
     platform: 'Connected device + caregiver app',
     tools: ['Fusion 360', 'Figma', 'Blender', 'Keyshot'],
   },
   problem: [
-    'Older adults on multiple medications miss doses, double up, or take the wrong pill at the wrong hour. Blister packs rely entirely on memory and good eyesight, and families living apart only find out after something has gone wrong.',
+    'When you take a lot of pills, it’s easy to miss one, take it twice or take the wrong one. The usual packs only work if you have a good memory and good eyes. And if family lives far away, they only find out once something has gone wrong.',
   ],
 }

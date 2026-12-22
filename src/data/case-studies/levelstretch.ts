@@ -1,13 +1,13 @@
 import type { CaseStudy } from '@/types'
 
 export const levelstretch: CaseStudy = {
-  hook: 'A self-leveling ambulance stretcher that keeps a patient stable on rough roads and streams live vitals to the hospital before arrival. Industrial design meets connected health.',
+  hook: 'An ambulance stretcher that keeps the patient flat on bad roads, and sends their vitals to the hospital before they get there.',
   overview: {
     team: 'Industrial design, systems, companion app',
     platform: 'Medical device + hospital app',
     tools: ['Fusion 360', 'Blender', 'Figma', 'Arduino (concept)'],
   },
   problem: [
-    'On the way to a hospital, the road and the clock both work against the patient. Uneven roads tilt and jolt a stretcher, worsening conditions like spinal injury or shock, and the receiving team often learns the patient’s state only when the doors open.',
+    'Bad roads shake and tilt a stretcher, and that can make things like a spinal injury or shock worse. On top of that, the hospital often has no idea what shape the patient is in until the doors open.',
   ],
 }

@@ -9,7 +9,7 @@
 | Build | Vite 8 | target `es2022`, `@vitejs/plugin-react` |
 | Styling | Tailwind CSS v4 | via `@tailwindcss/vite`. **Configured in CSS, no `tailwind.config`** |
 | 3D | three.js | built in code, loaded on demand, see [`3d.md`](./3d.md) |
-| Motion | Framer Motion 12 | used sparingly; most signature motion is hand written CSS |
+| Motion | hand written | CSS, plus small loops in `src/lib` (`spring`, `toss`, `desk`) |
 | Routing | React Router 7 | `createBrowserRouter` |
 | Primitives | shadcn/ui (new-york) | only Button and Badge, rebound to brand tokens |
 | Icons | Lucide | |
@@ -39,9 +39,8 @@ RootLayout
 ```
 
 `CaseStudyPage` is lazily imported so homepage visitors do not download it.
-`vite.config.ts` additionally splits two manual chunks:
+`vite.config.ts` additionally splits one manual chunk:
 
-- `motion` (framer-motion, motion-dom, motion-utils)
 - `router` (react-router)
 
 three.js and each scene are imported on demand, see [`3d.md`](./3d.md).

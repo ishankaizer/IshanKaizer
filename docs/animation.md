@@ -114,11 +114,14 @@ order by polling the DOM, and scrub the real animation by pausing
 The earlier per-word FLIP name intro was retired with this, see
 [`decisions.md`](./decisions.md#d33-the-intro-is-the-wrong-portfolio-being-thrown-away).
 
-### Experience receipt (`sections/experience.tsx`)
+### Experience receipt (`sections/experience.tsx`, `three/receipt-stub.ts`)
 
-Line items unfold in place. The stub at the end is a framer `drag` with a fine
-pointer: past 46px it tears off and opens the resume. A click or Enter does the
-same.
+The end of the receipt is a small cloth simulation: a grid of points that
+barely stretches and resists bending, hung from the perforation. Strain past a
+limit lets one point go at a time, and points next to a gap go sooner, so the
+tear runs along the holes from wherever it is pulled. A pull opens the resume
+on release, a tap or Enter opens it and the sheet tears itself. Then a new end
+prints. Under reduced motion, or without WebGL, it is a plain link.
 
 ### Case-study entrance (`cs-rise`, `cs-fade`)
 
@@ -139,8 +142,9 @@ the viewport are mounted. A drag never counts as a click.
 ### Things I like (`sections/likes.tsx`)
 
 Stickers carry the speed they are thrown with and stay inside the board. Shake
-scatters them, Tidy up returns them. On touch the board scrolls the page until
-"Unlock to drag" is pressed.
+scatters them, Tidy up returns them. One loop in `src/lib/desk.ts` moves them
+all and sleeps when nothing moves. On touch the board scrolls the page until
+"Let me drag" is pressed.
 
 ### Route mask (`components/common/route-mask.tsx`)
 

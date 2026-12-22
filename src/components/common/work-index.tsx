@@ -25,8 +25,8 @@ export function WorkIndex({ projects }: { projects: Project[] }) {
     >
       <Container className="grid gap-x-10 pb-16 pt-16 sm:pt-20 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-[auto_1fr] lg:pb-10 lg:pt-14">
         <div>
-          <h2 className="display text-[clamp(2.5rem,6vw,5rem)] lg:text-[clamp(1.6rem,2.4vw,2.25rem)]">Selected work</h2>
-          <p className="mt-3 max-w-md text-lg">Pick one up. Drag to turn it, tap it to see what it does.</p>
+          <h2 className="display text-[clamp(2.5rem,6vw,5rem)] lg:text-[clamp(1.6rem,2.4vw,2.25rem)]">My work</h2>
+          <p className="mt-3 max-w-md text-lg">Drag to spin it, tap to see what it does.</p>
         </div>
 
         <div className="mt-6 flex flex-col lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">

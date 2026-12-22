@@ -10,7 +10,7 @@ const base: Omit<Project, 'study'>[] = [
   {
     slug: 'park-it',
     title: 'Park IT',
-    tagline: 'A smart-parking app that turns circling for a spot into a two-tap reservation.',
+    tagline: 'Book a parking spot in two taps instead of driving in circles.',
     disciplines: ['UX/UI', 'Product'],
     role: 'UX Research & Product Design',
     featured: true,
@@ -20,7 +20,7 @@ const base: Omit<Project, 'study'>[] = [
   {
     slug: 'wellbell',
     title: 'WellBell',
-    tagline: 'A connected pill dispenser that helps seniors take the right dose at the right time.',
+    tagline: 'A pill box that helps older people take the right pills on time.',
     disciplines: ['Industrial Design', 'UX/UI'],
     role: 'Industrial & Interaction Design',
     featured: true,
@@ -30,7 +30,7 @@ const base: Omit<Project, 'study'>[] = [
   {
     slug: 'soul-ai',
     title: 'Soul AI',
-    tagline: 'A pocket device that puts every AI tool behind one dial, so switching between them stops breaking your flow.',
+    tagline: 'All your AI tools in one small device, with a dial to switch between them.',
     disciplines: ['Product'],
     role: 'Product Design',
     featured: true,
@@ -40,7 +40,7 @@ const base: Omit<Project, 'study'>[] = [
   {
     slug: 'materia',
     title: 'Materia',
-    tagline: 'A material-discovery platform for interior designers, shipped as a working React product.',
+    tagline: 'Helps interior designers find the right material. I built it too, it works.',
     disciplines: ['Product', 'UX/UI', 'Visualization'],
     role: 'Product Design & Front-end',
     featured: true,
@@ -50,7 +50,7 @@ const base: Omit<Project, 'study'>[] = [
   {
     slug: 'levelstretch',
     title: 'Levelstretch',
-    tagline: 'A self-leveling ambulance stretcher that streams live vitals to the hospital en route.',
+    tagline: 'An ambulance stretcher that stays flat on bad roads and tells the hospital how you’re doing.',
     disciplines: ['Industrial Design', 'Product'],
     role: 'Industrial Design & IoT',
     featured: true,
@@ -60,7 +60,7 @@ const base: Omit<Project, 'study'>[] = [
   {
     slug: 'binkli',
     title: 'Binkli',
-    tagline: 'A retro image-effects lab: halftone, duotone, riso and glitch, live in the browser.',
+    tagline: 'Drop in a photo and make it look retro. Halftone, duotone, riso, glitch, all in the browser.',
     disciplines: ['UX/UI'],
     role: 'Design & Build',
     featured: true,
@@ -72,7 +72,7 @@ const base: Omit<Project, 'study'>[] = [
   {
     slug: 'divien',
     title: 'Divien',
-    tagline: 'A 3D spatial brainstorming tool that grows a coral sculpture of everything a brief could mean, then fuses branches into ideas you would not reach alone.',
+    tagline: 'Brainstorming, but in 3D. Your brief grows into a coral, and you join branches to get new ideas.',
     disciplines: ['Product', 'Visualization', 'UX/UI'],
     role: 'Product Design & Front-end',
     featured: true,
@@ -84,7 +84,7 @@ const base: Omit<Project, 'study'>[] = [
   {
     slug: 'miscellaneous',
     title: 'Miscellaneous',
-    tagline: 'Packaging, posters, stickers and other graphic work, including the Palkia blind-box series.',
+    tagline: 'Packaging, posters, stickers and other random stuff. The Palkia blind boxes are in here too.',
     disciplines: ['Branding', 'Graphic Design'],
     role: 'Graphic & Packaging Design',
     featured: true,

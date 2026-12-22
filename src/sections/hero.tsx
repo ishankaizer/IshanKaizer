@@ -114,14 +114,14 @@ export function Hero() {
 
         <div className="hero-stagger relative z-10 mt-8 max-w-[27rem] lg:mt-10" style={{ transitionDelay: '0.2s' }}>
           <p className="text-xl leading-snug text-ink sm:text-2xl">
-            Industrial design, product, UI/UX, visualization, branding and frontend. From {site.location}.
+            I design products, apps and brands, and I build some of them too. Based in {site.location}.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             <a
               href="#work"
               className="inline-flex items-center rounded-full bg-ink px-7 py-3.5 font-semibold text-paper transition-[background-color,transform] hover:bg-brand hover:text-white active:scale-[0.97]"
             >
-              See the work
+              See my work
             </a>
             <a
               href={site.resumeUrl}

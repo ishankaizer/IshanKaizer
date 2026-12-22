@@ -1,6 +1,6 @@
 import { CylinderGeometry, Group, Mesh, TorusGeometry } from 'three'
 import { box, display, mesh, panel, plastic, slab } from '../make'
-import { Spring } from '../spring'
+import { Spring } from '@/lib/spring'
 import type { BuildToy } from './types'
 
 /** Tap to turn the dial and wake the rings behind it. */

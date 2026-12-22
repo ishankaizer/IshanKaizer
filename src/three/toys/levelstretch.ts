@@ -12,7 +12,7 @@ import {
   Vector3,
 } from 'three'
 import { box, mesh, paint, panel, plastic } from '../make'
-import { Spring } from '../spring'
+import { Spring } from '@/lib/spring'
 import type { BuildToy } from './types'
 
 const R = 0.62

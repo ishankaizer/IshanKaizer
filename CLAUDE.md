@@ -35,7 +35,7 @@ rules that are easy to get wrong.
 
 | | |
 |---|---|
-| Stack | React 19, TypeScript, Vite 8, Tailwind v4, three.js, Framer Motion, React Router 7 |
+| Stack | React 19, TypeScript, Vite 8, Tailwind v4, three.js, React Router 7 |
 | Dev server | `npm run dev`, port **5200** (config in `../.claude/launch.json`, outside this repo) |
 | Build | `npm run build` (em dash guard, then `tsc -b`, then `vite build`) |
 | Lint | `npm run lint` (oxlint) |

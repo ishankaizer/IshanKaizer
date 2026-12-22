@@ -98,8 +98,7 @@ in `src/data/about.ts`.
   `r` and drift period.
 - **Rebuild the receipt's paper texture**:
   `python scripts/gen-experience-assets.py` (regenerates
-  `public/experience/crumple.jpg`). Keep it near white; it is multiplied onto
-  the paper and anything darker costs readability.
+  `paper.webp` and `wear.webp` in `public/experience`).
 - **Stick something on a section**: cut it with `scripts/cutout.py` (or keep a
   photo whole) into `public/stickers/`, then drop a `<Pinned>` into the section
   with a variant (`cutout`, `polaroid`, `taped`, `pinned`), a position class and

@@ -10,7 +10,7 @@ import {
   type Mesh,
 } from 'three'
 import { mesh, plastic, seeded } from '../make'
-import { ramp } from '../spring'
+import { ramp } from '@/lib/spring'
 import type { BuildToy } from './types'
 
 const ROCK = [0x1f5c55, 0x2f7d6b, 0x18304f, 0x86a77a, 0x245a86, 0x6f9b78, 0x1b3d55, 0x3d8f78]

@@ -3,7 +3,7 @@ import type { Philosophy, Tool } from '@/types'
 export const about = {
   /** Short, spacious About, in the owner's own voice. */
   statement: 'Here for a good time, not a long time. Unless it’s at YOUR company.',
-  sub: 'An industrial designer who just loves good design. Outside of that, you will find me having a beer, playing sports with my friends, or otherwise just living a fun, meaningful life in good company.',
+  sub: 'I just love good design. When I’m not doing that, I’m probably having a beer, playing sports with my friends or just having a good time with good people.',
 }
 
 /**
@@ -14,7 +14,7 @@ export const philosophies: Philosophy[] = [
   {
     label: 'On interfaces',
     title: 'Tap',
-    text: 'UX is paying attention to how people move, hesitate, tap and get confused. When something works, users never think about the interface. They just keep going.',
+    text: 'I like watching how people use things and where they get stuck. If I did it right, you won’t even notice it.',
     image: {
       src: '/apart/old-man.webp',
       alt: 'An old man in a suit leaning in very close to a computer monitor',
@@ -25,7 +25,7 @@ export const philosophies: Philosophy[] = [
   {
     label: 'On objects',
     title: 'Touch',
-    text: 'I’m drawn to physical products because they’re honest. You feel immediately whether something is uncomfortable, awkward or thoughtfully made. There’s nowhere to hide.',
+    text: 'I love making real things. You pick one up and you know in a second if it’s good or not.',
     image: {
       src: '/apart/orangutan.webp',
       alt: 'An orangutan sawing a branch with a hand saw',

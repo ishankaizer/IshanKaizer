@@ -13,7 +13,7 @@ export function NotFoundPage() {
             Nothing here
           </h1>
           <p className="mx-auto mt-4 max-w-sm text-ink-soft">
-            That page moved or never existed. Let&rsquo;s get you back to the work.
+            This page doesn&rsquo;t exist, or I moved it.
           </p>
           <Button asChild variant="brand" className="mt-8">
             <Link to="/">Back home</Link>

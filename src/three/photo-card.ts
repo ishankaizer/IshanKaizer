@@ -13,7 +13,7 @@ import {
   Vector3,
 } from 'three'
 import { cutout, fitUv, mesh, paint, panel, paperGrain, plastic, roundRect } from './make'
-import { Spring } from './spring'
+import { Spring } from '@/lib/spring'
 import { Stage } from './stage'
 
 const W = 2.3

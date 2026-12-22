@@ -63,7 +63,7 @@ export function Footer() {
 
         <div className="mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-ink-mute">
           <p>
-            © {year} {site.name}. Designed and built in Bengaluru.
+            © {year} {site.name}. Made in Bengaluru.
           </p>
           <a href="#top" className="py-2 font-semibold transition-colors hover:text-ink">
             Back to top

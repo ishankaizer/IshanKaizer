@@ -205,14 +205,15 @@
   top: 0;
   z-index: 9999;
   border-radius: 50%;
-  mix-blend-mode: difference;
   pointer-events: none;
   will-change: transform;
 }
 .cursor-ring {
   height: 30px;
   width: 30px;
-  border: 1.5px solid #fff;
+  border: 1.5px solid #1b191e;
+  /* A light hairline inside keeps it visible on dark colours. */
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75), 0 0 0 0.5px rgba(255, 255, 255, 0.4);
   transition:
     height 0.22s var(--ease-mech),
     width 0.22s var(--ease-mech),
@@ -221,7 +222,8 @@
 .cursor-dot {
   height: 7px;
   width: 7px;
-  background: #fff;
+  background: #1b191e;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
   transition: opacity 0.2s ease, scale 0.2s ease;
 }
 .cursor-ring[data-hover='true'] {
@@ -328,15 +330,30 @@
     --sticker-scale: 1;
   }
 }
-.sticker img {
+/* The shadow sits on the picture and the drift on its wrapper, so the blur is
+   drawn once and then only moved. */
+.sticker img,
+.desk-sticker img {
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.3));
+}
+.drift {
   animation: sticker-drift 7s ease-in-out infinite alternate;
 }
-/* Nothing drifts while it is off screen. */
-[data-idle='true'] .sticker img,
-.sticker:hover img,
-.sticker:active img {
+/* Nothing drifts while it is off screen or in a hand. */
+[data-idle='true'] .drift,
+.desk-sticker:hover .drift {
   animation-play-state: paused;
+}
+.likes-board[data-loose='true'] .desk-sticker {
+  cursor: grab;
+  touch-action: none;
+}
+.likes-board[data-loose='false'] .desk-sticker {
+  pointer-events: none;
+}
+.likes-board[data-held='true'],
+.likes-board[data-held='true'] .desk-sticker {
+  cursor: grabbing;
 }
 .sticker--photo {
   border: 5px solid #fbf8f1;
@@ -352,74 +369,57 @@
   }
 }
 
-/* Experience receipt: thermal paper with a crumple map multiplied in, a grain
-   and faint print banding on top, and a dashed rule voice. The stage clips only
-   sideways so the receipt can hang below it and scroll natively. */
-.receipt-stage {
-  overflow-x: clip;
-  overflow-y: visible;
-}
-/* The torn edges are clip-paths, which would cut a box-shadow off, so the
-   shadow is a drop-shadow on the world and follows the teeth. */
-.receipt-world {
-  position: relative;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.12)) drop-shadow(0 28px 40px rgba(27, 25, 30, 0.28));
-}
-/* The crumple is a large, faint wash: any darker and the print stops being
-   comfortable to read, which is the whole point of a receipt. */
+/* Experience receipt. The paper is a baked picture (scripts/
+   gen-experience-assets.py), so its folds cost nothing to draw. `wear` is the
+   same paper again, laid over the print where the folds have rubbed it off. */
 .receipt-paper,
 .receipt-stub {
-  background-color: #f4efe4;
-  background-image: url("/experience/crumple.jpg");
-  background-size: 900px 900px;
-  background-blend-mode: multiply;
-  color: #1c1913;
+  color: #23201c;
+  background: url("/experience/paper.webp") 0 0 / 100% auto #ebe8e1;
 }
-.receipt-paper::after,
-.receipt-stub::after {
+.receipt-paper {
+  /* Runs just under the stub, so the two read as one sheet. */
+  margin-bottom: -3px;
+}
+.receipt-paper::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 1;
   pointer-events: none;
-  mix-blend-mode: multiply;
-  opacity: 0.4;
-  background-image:
-    repeating-linear-gradient(0deg, rgba(33, 29, 23, 0.05) 0 1px, transparent 1px 3px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
-  background-size:
-    auto,
-    180px 180px;
+  /* Top: the sheet still curls away from the roll. Sides: it bows a little. */
+  background:
+    linear-gradient(180deg, rgba(35, 30, 24, 0.2), rgba(255, 255, 255, 0.3) 26px, transparent 74px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.22), transparent 5% 90%, rgba(35, 30, 24, 0.09)),
+    url("/experience/wear.webp") 0 0 / 100% auto;
 }
-.receipt-body {
-  position: relative;
-  z-index: 2;
+.receipt-stub {
+  background-position: 0 52%;
+}
+/* Once the 3D sheet is drawn, the link is only there to be grabbed. */
+.receipt-stub[data-ready='true'] {
+  color: transparent;
+  background: none;
+}
+.receipt-shadow {
+  position: absolute;
+  inset: 4px 1px 178px;
+  box-shadow:
+    2px 3px 5px rgba(20, 17, 24, 0.24),
+    12px 18px 34px rgba(20, 17, 24, 0.26);
 }
 .receipt-rule {
-  border-top: 2px dashed rgba(33, 29, 23, 0.5);
-}
-.receipt-row {
-  transition: color 0.2s ease;
+  border-top: 2px dashed rgba(33, 29, 23, 0.6);
 }
 .receipt-row:hover {
-  color: var(--brand-strong);
+  color: #6b3a52;
 }
-.receipt-barcode {
-  background-image: repeating-linear-gradient(
-    90deg,
-    #211d17 0 2px,
-    transparent 2px 4px,
-    #211d17 4px 5px,
-    transparent 5px 9px,
-    #211d17 9px 12px,
-    transparent 12px 14px,
-    #211d17 14px 15px,
-    transparent 15px 19px
-  );
+.receipt-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s var(--ease-mech);
 }
-.receipt-cursor {
-  display: inline-block;
-  animation: intro-blink 1s steps(2, start) infinite;
+.receipt-fold[data-open='true'] {
+  grid-template-rows: 1fr;
 }
 /* Stickers live in the margins beside the paper, never over the print. */
 .receipt-world > .pinned:nth-of-type(1) {

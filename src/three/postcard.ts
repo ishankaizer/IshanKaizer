@@ -1,6 +1,6 @@
 import { MeshPhysicalMaterial, PlaneGeometry, CanvasTexture, SRGBColorSpace, type Texture } from 'three'
 import { mesh, paperGrain } from './make'
-import { Spring, clamp } from './spring'
+import { Spring, clamp } from '@/lib/spring'
 import { Stage } from './stage'
 
 const W = 3.5
@@ -102,7 +102,7 @@ function drawReply(c: CanvasRenderingContext2D, note: Note, stamp: HTMLImageElem
   }
 
   // The message shrinks to fit rather than running off the card.
-  const message = note.message || 'Your message shows up here as you type.'
+  const message = note.message || 'Type something, it shows up here.'
   c.fillStyle = note.message ? '#a3283c' : 'rgba(47, 59, 107, 0.42)'
   const room = note.from ? 640 : 730
   let size = 74

@@ -1,7 +1,7 @@
 import { Group, type Mesh, MeshPhysicalMaterial } from 'three'
 import { box, cutout, mesh, plastic } from '../make'
 import { PlaneGeometry } from 'three'
-import { Spring } from '../spring'
+import { Spring } from '@/lib/spring'
 import type { BuildToy } from './types'
 
 const S = 1.62

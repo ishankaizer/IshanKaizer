@@ -1,6 +1,6 @@
 import { CapsuleGeometry, CylinderGeometry, ExtrudeGeometry, Group, Path, Shape, TorusGeometry } from 'three'
 import { box, display, mesh, paint, panel, plastic, roundRect, seeded, slab } from '../make'
-import { Spring, ramp } from '../spring'
+import { Spring, ramp } from '@/lib/spring'
 import type { BuildToy } from './types'
 
 const PILLS = [0xeceae4, 0xe0b23c, 0xd94fb0, 0x4a8fe0, 0x7a7f8a, 0xc92f52, 0xeceae4]

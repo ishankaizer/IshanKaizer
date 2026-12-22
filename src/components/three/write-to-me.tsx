@@ -150,8 +150,8 @@ export function WriteToMe() {
         </div>
         <p role="status" className="min-h-6 text-ink-soft">
           {posted
-            ? `Your mail app should have it ready to send. If nothing opened, copy the message and email ${site.email}.`
-            : 'Opens in your mail app, ready to send.'}
+            ? `It should be open in your mail app now. If not, copy it and mail me at ${site.email}.`
+            : 'This opens your mail app.'}
         </p>
       </form>
     </div>

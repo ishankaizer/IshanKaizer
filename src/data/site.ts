@@ -8,7 +8,7 @@ export const site = {
   url: 'https://ishankaizer.vercel.app',
   /** Used for search and share descriptions. */
   intro:
-    'I design things you touch and things you tap. End-to-end product experiences across industrial design, UX/UI and visualization.',
+    'I design things you touch and things you tap. Products, apps, brands and whatever else sounds fun.',
   socials: [
     { label: 'LinkedIn', href: 'https://linkedin.com/in/ishankaizer', handle: 'in/ishankaizer' },
     { label: 'Behance', href: 'https://behance.net/ishankaizer', handle: 'behance.net/ishankaizer' },

@@ -1,89 +1,42 @@
-import { useEffect, useRef, useState } from 'react'
-import { animate, motion, useMotionValue, useReducedMotion } from 'framer-motion'
+import { memo, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Hand, Lock, Sparkles, Undo2 } from 'lucide-react'
 import { Container } from '@/components/common/container'
 import { SectionHeader } from '@/components/common/section-header'
 import { stickers, wallpapers } from '@/data/likes'
-import type { Sticker } from '@/types'
+import { createDesk, type Desk } from '@/lib/desk'
+import { prefersStill } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
-/** Sent to every sticker at once; the count makes each press a new command. */
-interface Command {
-  kind: 'shake' | 'tidy'
-  n: number
-}
-
-interface DeskStickerProps {
-  sticker: Sticker
-  board: React.RefObject<HTMLDivElement | null>
-  command: Command | null
-  loose: boolean
-}
-
-let topLayer = 2
-
-function DeskSticker({ sticker: s, board, command, loose }: DeskStickerProps) {
-  const reduce = useReducedMotion()
-  const el = useRef<HTMLDivElement>(null)
-  const x = useMotionValue(0)
-  const y = useMotionValue(0)
-  const rotate = useMotionValue(s.r)
-  const [layer, setLayer] = useState(2)
-
-  useEffect(() => {
-    const node = el.current
-    const area = board.current
-    if (!command || !node || !area) return
-    let to = { x: 0, y: 0, r: s.r }
-    if (command.kind === 'shake') {
-      // Anywhere on the board, measured from this sticker's resting spot.
-      to = {
-        x: Math.random() * (area.clientWidth - node.offsetWidth) - node.offsetLeft,
-        y: Math.random() * (area.clientHeight - node.offsetHeight) - node.offsetTop,
-        r: (Math.random() - 0.5) * 70,
-      }
-    }
-    const spring = reduce
-      ? { duration: 0 }
-      : { type: 'spring' as const, stiffness: 90 + Math.random() * 70, damping: 13 + Math.random() * 5 }
-    const runs = [animate(x, to.x, spring), animate(y, to.y, spring), animate(rotate, to.r, spring)]
-    return () => runs.forEach((r) => r.stop())
-  }, [command, board, reduce, rotate, s.r, x, y])
-
-  return (
-    <motion.div
-      ref={el}
-      drag={loose}
-      dragConstraints={board}
-      dragElastic={0.12}
-      dragTransition={{ power: 0.35, timeConstant: 220, bounceStiffness: 260, bounceDamping: 22 }}
-      whileDrag={{ scale: 1.12 }}
-      onPointerDown={() => setLayer((topLayer += 1))}
-      className={cn('sticker absolute', loose ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none')}
+/** Only drawn once; from then on the desk moves these elements itself. */
+const Pile = memo(function Pile() {
+  return stickers.map((s) => (
+    <div
+      key={s.id}
+      data-tilt={s.r}
+      className="desk-sticker absolute"
       style={{
         left: `${s.x}%`,
         top: `${s.y}%`,
         width: `calc(${s.w}px * var(--sticker-scale))`,
-        zIndex: layer,
-        x,
-        y,
-        rotate,
+        zIndex: 2,
+        transform: `rotate(${s.r}deg)`,
       }}
     >
-      <img
-        src={s.src}
-        alt={s.alt}
-        width={s.iw}
-        height={s.ih}
-        draggable={false}
-        loading="lazy"
-        decoding="async"
-        className={cn('block h-auto w-full select-none', s.kind === 'photo' && 'sticker--photo')}
-        style={reduce ? undefined : { animationDuration: `${s.drift}s`, animationDelay: `${-s.drift / 2}s` }}
-      />
-    </motion.div>
-  )
-}
+      <span className="drift block" style={{ animationDuration: `${s.drift}s`, animationDelay: `${-s.drift / 2}s` }}>
+        <img
+          src={s.src}
+          alt={s.alt}
+          width={s.iw}
+          height={s.ih}
+          draggable={false}
+          loading="lazy"
+          decoding="async"
+          className={cn('block h-auto w-full select-none', s.kind === 'photo' && 'sticker--photo')}
+        />
+      </span>
+    </div>
+  ))
+})
 
 /**
  * A desktop of things the owner likes: a wallpaper you can cycle and a pile of
@@ -95,10 +48,18 @@ function DeskSticker({ sticker: s, board, command, loose }: DeskStickerProps) {
 export function Likes() {
   const board = useRef<HTMLDivElement>(null)
   const [wall, setWall] = useState(0)
-  const [command, setCommand] = useState<Command | null>(null)
+  const desk = useRef<Desk | null>(null)
   const [idle, setIdle] = useState(true)
   const [touch] = useState(() => window.matchMedia('(pointer: coarse)').matches)
   const [loose, setLoose] = useState(!touch)
+  const looseNow = useRef(loose)
+  looseNow.current = loose
+
+  useEffect(() => {
+    if (!board.current) return
+    desk.current = createDesk(board.current, () => looseNow.current, prefersStill())
+    return () => desk.current?.dispose()
+  }, [])
 
   useEffect(() => {
     if (!board.current) return
@@ -111,26 +72,25 @@ export function Likes() {
   }, [touch])
 
   const cycle = (dir: 1 | -1) => setWall((w) => (w + dir + wallpapers.length) % wallpapers.length)
-  const run = (kind: Command['kind']) => setCommand((c) => ({ kind, n: (c?.n ?? 0) + 1 }))
   const pill =
     'inline-flex min-h-11 items-center gap-2 rounded-full border border-ink/25 px-4 font-semibold text-ink transition-colors hover:bg-ink hover:text-paper'
 
   return (
     <section id="likes" aria-labelledby="likes-title" className="scroll-mt-16">
       <Container className="flex flex-col gap-8 pb-10 pt-20 sm:pt-28 lg:flex-row lg:items-end lg:justify-between">
-        <SectionHeader id="likes-title" title="Things I like" description="All loose. Throw them about." />
+        <SectionHeader id="likes-title" title="Things I like" description="Go on, throw them around." />
         <div className="flex flex-wrap items-center gap-2">
           {touch && (
             <button type="button" className={pill} aria-pressed={loose} onClick={() => setLoose((l) => !l)}>
               {loose ? <Lock className="size-4" /> : <Hand className="size-4" />}
-              {loose ? 'Lock to scroll' : 'Unlock to drag'}
+              {loose ? 'Done' : 'Let me drag'}
             </button>
           )}
-          <button type="button" className={pill} onClick={() => run('shake')}>
+          <button type="button" className={pill} onClick={() => desk.current?.shake()}>
             <Sparkles className="size-4" />
             Shake
           </button>
-          <button type="button" className={pill} onClick={() => run('tidy')}>
+          <button type="button" className={pill} onClick={() => desk.current?.tidy()}>
             <Undo2 className="size-4" />
             Tidy up
           </button>
@@ -161,6 +121,7 @@ export function Likes() {
       <div
         ref={board}
         data-idle={idle}
+        data-loose={loose}
         className="likes-board relative isolate h-[80svh] max-h-[900px] min-h-[560px] overflow-hidden"
       >
         <div aria-hidden className="absolute inset-0 -z-10">
@@ -180,9 +141,7 @@ export function Likes() {
             />
           ))}
         </div>
-        {stickers.map((s) => (
-          <DeskSticker key={s.id} sticker={s} board={board} command={command} loose={loose} />
-        ))}
+        <Pile />
       </div>
     </section>
   )

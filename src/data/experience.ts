@@ -1,11 +1,15 @@
 import type { ExperienceRole } from '@/types'
 
-/** The receipt's footer lines. The auth code is his college roll number. */
+/** What is printed on the receipt. The auth code is his college roll number. */
 export const receipt = {
+  heading: 'Where I’ve worked',
+  lead: 'Tap any line to read more. Pull the end off to get my résumé.',
+  period: '2022 to now',
   order: '0003',
   total: '4 YRS',
   auth: '22BID0009',
   thanks: 'Thank you for scrolling!',
+  stub: { title: 'My résumé', hint: 'Pull this off to open it' },
 }
 
 export const experience: ExperienceRole[] = [
@@ -15,7 +19,7 @@ export const experience: ExperienceRole[] = [
     org: 'Rapido',
     location: 'Bengaluru',
     points: [
-      'Just joined the product design team. Details to come.',
+      'Just joined the product design team.',
     ],
   },
   {
@@ -24,9 +28,9 @@ export const experience: ExperienceRole[] = [
     org: 'Sangeeth Samuel Design',
     location: 'Bengaluru',
     points: [
-      'Creative director for premium custom trophies, from concept to print-ready files for laser cutting and 3D printing.',
-      'Designed trophies for the Red Bull Vallam Vali race and a memento for Magnus Carlsen at a Tech Mahindra event.',
-      'Delivered branding for clients including rally racer Dhruva Chandrashekhar and RX Owners Club.',
+      'Creative director for custom trophies, from the first idea to the files for laser cutting and 3D printing.',
+      'Made the trophies for the Red Bull Vallam Vali race, and a memento for Magnus Carlsen at a Tech Mahindra event.',
+      'Did branding for rally racer Dhruva Chandrashekhar, RX Owners Club and others.',
     ],
   },
   {
@@ -35,10 +39,10 @@ export const experience: ExperienceRole[] = [
     org: 'Material Depot',
     location: 'Bengaluru',
     points: [
-      'Designed product-visualization mockups and explanatory graphics for materialdepot.in.',
-      'Directed 8ft × 4ft in-store display boards that unified the digital and physical brand.',
-      'Automated recurring Photoshop, Illustrator and CorelDRAW work with Python, cutting production time on high-volume catalog output.',
-      'Rebuilt the vendor asset and print-production workflow end to end.',
+      'Made product mockups and explainer graphics for materialdepot.in.',
+      'Directed the 8ft × 4ft display boards in the store, so it matched the website.',
+      'Wrote Python scripts for the boring Photoshop, Illustrator and CorelDRAW work, so big catalogues got done faster.',
+      'Redid how vendor files and print jobs get handled, start to finish.',
     ],
   },
   {
@@ -47,9 +51,9 @@ export const experience: ExperienceRole[] = [
     org: 'Prime Events & Conferences',
     location: 'Bengaluru',
     points: [
-      'Modeled 3D exhibition-booth mockups in Blender ahead of fabrication.',
-      'Rebuilt a wildlife magazine’s social presence with a cohesive visual system.',
-      'Produced event collateral and edited promo video for live LED displays.',
+      'Modelled exhibition booths in Blender before they got built.',
+      'Gave a wildlife magazine’s social media a fresh look that holds together.',
+      'Made event graphics and edited promo videos for the big LED screens.',
     ],
   },
   {
@@ -57,8 +61,8 @@ export const experience: ExperienceRole[] = [
     role: 'Design Team Organizer',
     org: 'Gravitas Tech Fest, VIT',
     points: [
-      'Led a 40-member design and media team owning the festival’s visual identity.',
-      'Partnered cross-functionally to keep design output aligned across every team.',
+      'Led a team of 40 across design and media. We did the look of the whole fest.',
+      'Worked with every other team so it all matched.',
     ],
   },
   {
@@ -66,7 +70,7 @@ export const experience: ExperienceRole[] = [
     role: 'Design Team Member, Intern',
     org: 'Riviera ’25, Gravitas ’24, CIPET Mysore',
     points: [
-      'Festival design teams and a plastics-engineering internship (CIPET, 2025).',
+      'Design teams for both fests, and a plastics engineering internship at CIPET in 2025.',
     ],
   },
   {
@@ -74,7 +78,7 @@ export const experience: ExperienceRole[] = [
     role: 'B.Des, Industrial Design',
     org: 'Vellore Institute of Technology',
     points: [
-      'Product design, visualization and UX/UI.',
+      'Four years of product design, visualization and UX/UI.',
     ],
   },
 ]

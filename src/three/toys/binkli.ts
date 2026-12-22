@@ -1,6 +1,6 @@
 import { Vector2, Group, type Material, PlaneGeometry, DoubleSide, MeshPhysicalMaterial } from 'three'
 import { cutout, mesh, paperGrain } from '../make'
-import { Spring } from '../spring'
+import { Spring } from '@/lib/spring'
 import type { BuildToy } from './types'
 
 /** The four effects the app is known for, run on the object's own colours. */

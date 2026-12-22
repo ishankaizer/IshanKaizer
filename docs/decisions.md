@@ -829,8 +829,7 @@ The covers remain as the fallback when WebGL is missing or slow.
 - **Postcard**: the visitor's words appear on its blank side as they type.
   "Post it" opens their mail app. There is no server, so nothing is sent or
   stored by the site.
-- **Receipt**: the stub tears off and opens the resume. The scroll-driven scale
-  from D36 was removed.
+- **Receipt**: the end tears off and opens the resume (D42).
 - **Records, folders, stickers**: the shelf can be flicked, folders show the
   projects made with that tool, stickers can be thrown, shaken and tidied. On
   touch the desk is locked until asked, so it never traps the page scroll.
@@ -838,3 +837,30 @@ The covers remain as the fallback when WebGL is missing or slow.
 **Rejected:** copying the 3D e-card that prompted this. Its building blocks
 (artwork cut to its own outline, extruded layers, a paper normal map, soft
 shadows) were used on objects that are already his.
+
+## D42. The receipt is real paper, and the end really tears
+
+The owner called the first tear-off stub weak in texture and execution.
+
+- The paper is baked from a height field of folds, crinkles and fibre, lit once
+  (`scripts/gen-experience-assets.py`). A second layer rubs the print off along
+  the folds. No blend modes or filters, so it is cheap to scroll.
+- The stub is now the same sheet at the same width, joined by a perforation,
+  and it bends and tears as cloth physics. It used to be a narrower rectangle
+  with cartoon teeth.
+- The barcode is a real Code 128 of the site's address.
+- The scroll-driven scale from D36 is gone.
+
+## D43. The copy sounds like him
+
+The owner: "i dont write or talk like that... it need not sound too
+professional". Copy is short, plain and first person, the way he would say it to
+a friend. No slogans, no "platform", "end-to-end", "leverage" or "cohesive".
+Facts, names and numbers stay exact. This applies to all new copy.
+
+## D44. No animation library
+
+framer-motion was removed. It was 48 KB of the first load, used for dragging
+stickers. `src/lib/toss.ts` and `src/lib/desk.ts` do that now. The custom cursor
+no longer uses a blend mode, which made the browser redraw the whole page behind
+it on every move.

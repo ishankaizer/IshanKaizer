@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion'
+import { useEffect, useRef } from 'react'
+import { toss } from '@/lib/toss'
 import { cn } from '@/lib/utils'
 
 type Variant = 'cutout' | 'polaroid' | 'taped' | 'pinned'
@@ -21,13 +22,12 @@ const canDrag = typeof window !== 'undefined' && window.matchMedia('(pointer: fi
  * touch they stay put so they never get in the way of scrolling.
  */
 export function Pinned({ src, variant = 'cutout', className, tilt = 0, caption }: PinnedProps) {
+  const el = useRef<HTMLSpanElement>(null)
+  useEffect(() => (canDrag && el.current ? toss(el.current, tilt) : undefined), [tilt])
   return (
-    <motion.span
+    <span
+      ref={el}
       aria-hidden
-      drag={canDrag}
-      dragMomentum
-      dragTransition={{ power: 0.18, timeConstant: 160 }}
-      whileDrag={{ scale: 1.08, rotate: tilt * 0.3, zIndex: 30 }}
       className={cn(
         'pinned absolute z-[1] block',
         canDrag ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none',
@@ -35,12 +35,12 @@ export function Pinned({ src, variant = 'cutout', className, tilt = 0, caption }
         `pinned--${variant}`,
         className,
       )}
-      style={{ rotate: tilt }}
+      style={{ transform: `rotate(${tilt}deg)` }}
     >
       {variant === 'pinned' && <span className="pinned__pin" />}
       {variant === 'taped' && <span className="pinned__tape" />}
       <img src={src} alt="" loading="lazy" decoding="async" draggable={false} className="block h-auto w-full select-none" />
       {caption && <span className="pinned__caption">{caption}</span>}
-    </motion.span>
+    </span>
   )
 }

@@ -1,5 +1,6 @@
 import { Group } from 'three'
-import { Spring } from './spring'
+import { Spring } from '@/lib/spring'
+import { idle } from '@/lib/idle'
 import { Stage } from './stage'
 import { toys } from './toys'
 import type { Toy } from './toys/types'
@@ -33,7 +34,11 @@ export async function createWorkStage(
   const build = (slug: string) => {
     let toy = built.get(slug)
     if (!toy) {
-      toy = Promise.resolve(toys[slug](stage))
+      // Ready to draw before it is asked for, so swapping never stutters.
+      toy = Promise.resolve(toys[slug](stage)).then(async (t) => {
+        await stage.warm(t.object)
+        return t
+      })
       built.set(slug, toy)
     }
     return toy
@@ -89,6 +94,17 @@ export async function createWorkStage(
   await show(first)
   await stage.ready()
 
+  // With a mouse, names are swept over quickly: have every object waiting.
+  let gone = false
+  const ahead = async () => {
+    for (const slug of Object.keys(toys)) {
+      await idle()
+      if (gone) return
+      await build(slug)
+    }
+  }
+  if (window.matchMedia('(pointer: fine)').matches) void ahead()
+
   return {
     show: (slug) => void show(slug),
     tap: () => {
@@ -97,6 +113,7 @@ export async function createWorkStage(
     },
     turn: (yaw) => stage.nudge(0, yaw),
     dispose: () => {
+      gone = true
       for (const toy of built.values()) void toy.then((t) => t !== current && holder.add(t.object))
       queueMicrotask(() => stage.dispose())
     },

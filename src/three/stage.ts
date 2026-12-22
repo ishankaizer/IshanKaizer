@@ -14,7 +14,6 @@ import {
   ShadowMaterial,
   SRGBColorSpace,
   Texture,
-  TextureLoader,
   Vector2,
   type Vector3,
   WebGLRenderer,
@@ -22,7 +21,8 @@ import {
   VSMShadowMap,
 } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { Spring, clamp } from './spring'
+import { prefersStill } from '@/lib/motion'
+import { Spring, clamp } from '@/lib/spring'
 
 export interface StageOptions {
   fov?: number
@@ -53,8 +53,6 @@ export interface StageHandlers {
   hover?: (ray: Raycaster) => boolean
   resize?: (width: number, height: number) => void
 }
-
-export const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
  * One transparent canvas with a lit scene in it.
@@ -95,7 +93,6 @@ export class Stage {
   private dpr = Math.min(window.devicePixelRatio || 1, 2)
   private held: { id: number; x: number; y: number; moved: number; at: number; taken: boolean } | null = null
   private cleanups: (() => void)[] = []
-  private loader = new TextureLoader()
   private pending: Promise<unknown>[] = []
 
   constructor(canvas: HTMLCanvasElement, options: StageOptions) {
@@ -117,6 +114,8 @@ export class Stage {
       powerPreference: 'high-performance',
       failIfMajorPerformanceCaveat: true,
     })
+    // Checking for errors makes the page wait on every shader.
+    this.renderer.debug.checkShaderErrors = import.meta.env.DEV
     this.renderer.outputColorSpace = SRGBColorSpace
     this.renderer.toneMapping = NeutralToneMapping
     this.renderer.shadowMap.enabled = true
@@ -164,13 +163,20 @@ export class Stage {
 
   /** Loads an image as a colour texture and redraws when it lands. */
   texture(url: string): Texture {
-    let settle: () => void = () => {}
-    this.pending.push(new Promise<void>((resolve) => (settle = resolve)))
-    const done = () => {
-      settle()
-      this.invalidate()
-    }
-    const texture = this.loader.load(url, done, undefined, done)
+    const texture = new Texture()
+    const image = new Image()
+    image.src = url
+    // Decoded off the main thread first, so handing it to the GPU is quick.
+    this.pending.push(
+      image.decode().then(
+        () => {
+          texture.image = image
+          texture.needsUpdate = true
+          this.invalidate()
+        },
+        () => {},
+      ),
+    )
     texture.colorSpace = SRGBColorSpace
     texture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy())
     return texture
@@ -180,9 +186,21 @@ export class Stage {
     this.pending.push(promise)
   }
 
+  /** Loads and compiles everything an object needs, without holding up the page. */
+  async warm(object: Object3D) {
+    await Promise.all(this.pending)
+    if (this.dead) return
+    object.traverse((node) => {
+      const { material } = node as Mesh
+      if (!material || Array.isArray(material)) return
+      for (const value of Object.values(material)) if (value instanceof Texture && value.image) this.renderer.initTexture(value)
+    })
+    await this.renderer.compileAsync(object, this.camera, this.scene)
+  }
+
   /** Resolves once every texture asked for so far has loaded and been drawn. */
   async ready() {
-    await Promise.all(this.pending)
+    await this.warm(this.scene)
     this.pending = []
     if (this.dead) return
     this.resize()
@@ -258,7 +276,8 @@ export class Stage {
     const w = this.canvas.clientWidth
     const h = this.canvas.clientHeight
     if (!w || !h) return
-    this.renderer.setPixelRatio(this.dpr)
+    // Past this many pixels, more sharpness is not worth the heat.
+    this.renderer.setPixelRatio(Math.min(this.dpr, Math.sqrt(2.4e6 / (w * h))))
     this.renderer.setSize(w, h, false)
     this.camera.aspect = w / h
     this.handlers.resize?.(w, h)

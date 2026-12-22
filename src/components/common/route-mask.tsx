@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useReducedMotion } from 'framer-motion'
+import { prefersStill } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 // Bar-wipe route transition: covers the screen in staggered vertical bars,
@@ -27,12 +27,11 @@ export function useRouteMaskNavigate() {
 export function RouteMaskProvider({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<Phase>('idle')
   const navigate = useNavigate()
-  const reduce = useReducedMotion()
   const timers = useRef<number[]>([])
 
   const go = useCallback(
     (to: string) => {
-      if (reduce) {
+      if (prefersStill()) {
         navigate(to)
         return
       }
@@ -49,7 +48,7 @@ export function RouteMaskProvider({ children }: { children: ReactNode }) {
       }, COVER_HOLD_MS)
       timers.current.push(coverTimer)
     },
-    [navigate, reduce],
+    [navigate],
   )
 
   return (

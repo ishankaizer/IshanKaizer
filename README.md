@@ -13,7 +13,6 @@ change only what was asked, motion robustness) and the documentation map into
 - **React 19** + **TypeScript** + **Vite**
 - **Tailwind CSS v4** (`@tailwindcss/vite`), configured in CSS, token-based
 - **three.js** for the 3D objects, loaded on demand, see [`docs/3d.md`](./docs/3d.md)
-- **Framer Motion**, restrained, reduced-motion-aware
 - **React Router**, home + `/work/:slug` case studies
 - **shadcn/ui** primitives (Button, Badge) on the brand tokens
 - **Lucide** icons

@@ -135,7 +135,7 @@ export function Music() {
         <h2 id="music-title" className="display max-w-[17ch] text-[clamp(2.2rem,5vw,4.2rem)] text-ink">
           {music.caption}
         </h2>
-        <p className="mt-4 text-lg text-ink-soft">Flick through the shelf. Pick a record to play it on Spotify.</p>
+        <p className="mt-4 text-lg text-ink-soft">Flick through, tap one to hear it on Spotify.</p>
       </Container>
 
       <div ref={shelf} className="mt-12 cursor-grab touch-pan-y select-none active:cursor-grabbing">

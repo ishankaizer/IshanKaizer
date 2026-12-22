@@ -87,7 +87,7 @@ function ProjectPage({ project }: { project: Project }) {
         {study && facts && (
           <Container className="grid gap-x-16 gap-y-12 py-16 sm:py-24 lg:grid-cols-[1.6fr_1fr]">
             <div>
-              <h2 className="display text-[clamp(2rem,4vw,3.25rem)] text-ink">Why this needed solving</h2>
+              <h2 className="display text-[clamp(2rem,4vw,3.25rem)] text-ink">Why I made it</h2>
               <div className="mt-6 flex max-w-[62ch] flex-col gap-4 text-lg text-ink-soft sm:text-xl">
                 {study.problem.map((p) => (
                   <p key={p.slice(0, 28)}>{p}</p>
@@ -130,7 +130,7 @@ function Neighbour({ project, direction }: { project: Project; direction: 'prev'
     >
       <span className="inline-flex items-center gap-2 font-semibold">
         {!isNext && <ArrowLeft className="size-4" />}
-        {isNext ? 'Next project' : 'Previous project'}
+        {isNext ? 'Next up' : 'Previous'}
         {isNext && <ArrowRight className="size-4" />}
       </span>
       <span className="display text-3xl sm:text-4xl">{project.title}</span>

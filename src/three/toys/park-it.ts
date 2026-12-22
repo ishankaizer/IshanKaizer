@@ -1,6 +1,6 @@
 import { CatmullRomCurve3, CylinderGeometry, ExtrudeGeometry, Group, type MeshPhysicalMaterial, Shape, Vector3 } from 'three'
 import { box, mesh, plastic } from '../make'
-import { Spring, clamp } from '../spring'
+import { Spring, clamp } from '@/lib/spring'
 import { PHONE, phone } from './phone'
 import type { BuildToy } from './types'
 

@@ -6,11 +6,11 @@ export function Portrait({ className, alt = 'Ishan Kaizer leaning on a balcony r
     <img
       src="/about/portrait.webp"
       alt={alt}
-      width={1400}
-      height={1860}
+      width={1100}
+      height={1461}
       loading="lazy"
       decoding="async"
-      className={cn('object-cover grayscale', className)}
+      className={cn('object-cover', className)}
     />
   )
 }

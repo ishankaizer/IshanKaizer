@@ -4,7 +4,7 @@ Real, low-risk, and safe to pick up when touching the surrounding code.
 
 ## Needs the owner
 
-- The Rapido entry in `src/data/experience.ts` still says details are to come.
+- The Rapido entry in `src/data/experience.ts` is one line until he adds more.
 - Social scrapers get the homepage card for project links, because the site is
   client rendered (D14). Per-project cards would need prerendering.
 
