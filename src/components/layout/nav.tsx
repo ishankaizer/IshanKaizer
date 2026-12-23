@@ -16,15 +16,38 @@ const links = [
   { label: 'Contact', href: '#contact' },
 ]
 
+interface Under {
+  ground: string
+  ink: string
+}
+
+/** The colour of the section passing under the bar, so the bar is part of it. */
+function under(was: Under | null): Under | null {
+  const el = document.elementsFromPoint(4, 72).find((e) => e.matches('.sheet, .work'))
+  const css = el && getComputedStyle(el)
+  const work = el?.matches('.work')
+  const ground = css?.getPropertyValue(work ? '--work-bg' : '--sheet') || 'var(--paper)'
+  const ink = css?.getPropertyValue(work ? '--work-ink' : '--ink') || 'inherit'
+  return was?.ground === ground && was.ink === ink ? was : { ground, ink }
+}
+
 export function Nav() {
-  const [scrolled, setScrolled] = useState(false)
+  const [sheet, setSheet] = useState<Under | null>(null)
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
+    const onScroll = (e?: Event) => {
+      if (e?.type === 'transitionrun' && !(e.target as Element).matches('.work')) return
+      setSheet((was) => (window.scrollY > 8 ? under(was) : null))
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    // Picking another project recolours the section without a scroll.
+    document.addEventListener('transitionrun', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      document.removeEventListener('transitionrun', onScroll)
+    }
   }, [])
 
   // Lock body scroll while the mobile sheet is open.
@@ -39,10 +62,9 @@ export function Nav() {
     <header
       className={cn(
         'sticky top-0 z-50 transition-colors duration-300',
-        scrolled || open
-          ? 'bg-paper'
-          : 'bg-transparent',
+        open ? 'bg-paper' : sheet ? 'bg-[var(--nav)]' : 'bg-transparent',
       )}
+      style={sheet && !open ? ({ '--nav': sheet.ground, '--ink': sheet.ink, '--foreground': sheet.ink, color: sheet.ink } as React.CSSProperties) : undefined}
     >
       <Container className="flex h-16 max-w-[1680px] items-center justify-between gap-4">
         <Link to="/" aria-label={`${site.name}, home`} className="shrink-0">

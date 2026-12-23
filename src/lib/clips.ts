@@ -18,6 +18,9 @@ const plain = (s: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
 
+/** The visitor's own shop first, so the link to the whole song works for them. */
+const shops = /Kolkata|Calcutta/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? ['IN', 'US'] : ['US', 'IN']
+
 const found = new Map<string, Promise<Clip | null>>()
 
 async function search(term: string, country: string): Promise<Hit[]> {
@@ -30,7 +33,7 @@ async function search(term: string, country: string): Promise<Hit[]> {
 async function look(title: string, artist: string): Promise<Clip | null> {
   const name = plain(title)
   const who = plain(artist.split(',')[0])
-  for (const country of ['US', 'IN']) {
+  for (const country of shops) {
     const hits = await search(`${name} ${who}`, country)
     // Only the right song by the right artist: a wrong one is worse than none.
     const hit = hits.find((h) => {
@@ -52,4 +55,12 @@ export function findClip(title: string, artist: string): Promise<Clip | null> {
     found.set(key, clip)
   }
   return clip
+}
+
+/** Apple's own player for a song: the whole thing for subscribers, a preview for everyone else. */
+export function fullPlayer(clip: Clip) {
+  const url = new URL(clip.page)
+  if (url.hostname !== 'music.apple.com') return null
+  const id = url.searchParams.get('i')
+  return `https://embed.music.apple.com${url.pathname}${id ? `?i=${id}` : ''}`
 }

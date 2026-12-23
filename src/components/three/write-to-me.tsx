@@ -5,12 +5,12 @@ import { site } from '@/data/site'
 import { cn } from '@/lib/utils'
 import { useStage } from './use-stage'
 
-/** Stamps to choose from, borrowed from the sticker desk. */
+/** Stamps to choose from: old South Indian matchbox labels. */
 const stamps = [
-  { src: '/likes/stickers/pink-cat.webp', label: 'Pink cat' },
-  { src: '/likes/stickers/tomato.webp', label: 'Tomato' },
-  { src: '/likes/stickers/gorilla-red.webp', label: 'Gorilla' },
-  { src: '/likes/stickers/shark.webp', label: 'Shark' },
+  { src: '/labels/blue-bird.webp', label: 'Blue bird' },
+  { src: '/labels/cobra.webp', label: 'Cobra' },
+  { src: '/labels/cow-head.webp', label: 'Cow' },
+  { src: '/labels/chillies.webp', label: 'Chillies' },
 ]
 
 /**
@@ -18,7 +18,7 @@ const stamps = [
  * type. Posting it opens the visitor's mail app with the words filled in: the
  * site has no server, so nothing is sent or stored from here.
  */
-export function WriteToMe() {
+export function WriteToMe({ onPost }: { onPost?: () => void }) {
   const [message, setMessage] = useState('')
   const [from, setFrom] = useState('')
   const [stamp, setStamp] = useState(stamps[0].src)
@@ -78,11 +78,12 @@ export function WriteToMe() {
       </div>
 
       <form
-        className="flex flex-col gap-5"
+        className="leaflet flex flex-col gap-5 rounded-xl p-5 sm:p-7"
         onSubmit={(e) => {
           e.preventDefault()
           stage?.send()
           setPosted(true)
+          onPost?.()
           window.location.href = mailto
         }}
       >
@@ -120,7 +121,7 @@ export function WriteToMe() {
             {stamps.map((s) => (
               <label
                 key={s.src}
-                className="grid size-14 cursor-pointer place-items-center rounded-lg border-2 border-transparent bg-card p-1.5 transition-colors has-[:checked]:border-brand has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand"
+                className="grid h-[4.5rem] w-14 cursor-pointer place-items-center rounded-lg border-[3px] border-transparent p-1 transition-colors has-[:checked]:border-brand has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand"
               >
                 <input
                   type="radio"
@@ -133,7 +134,7 @@ export function WriteToMe() {
                   }}
                   className="sr-only"
                 />
-                <img src={s.src} alt={s.label} loading="lazy" className="size-10 object-contain" />
+                <img src={s.src} alt={s.label} loading="lazy" className="h-full w-auto object-contain" />
               </label>
             ))}
           </div>

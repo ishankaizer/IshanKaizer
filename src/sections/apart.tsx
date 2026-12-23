@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Section } from '@/components/common/section'
 import { SectionHeader } from '@/components/common/section-header'
-import { Pinned } from '@/components/common/pinned'
 import { Blob, LightSwitch } from '@/components/three/hand-props'
 import { philosophies } from '@/data/about'
 import { cn } from '@/lib/utils'
@@ -16,15 +15,10 @@ export function Apart() {
   const [active, setActive] = useState<number | null>(null)
 
   return (
-    <Section id="apart" className="relative">
-      <Pinned
-        src="/stickers/blob-cry.webp"
-        className="right-6 top-20 hidden w-24 sm:block lg:right-20 lg:top-28 lg:w-28"
-        tilt={-8}
-      />
+    <Section id="apart" tone="mango">
       <SectionHeader title="What I do" description="Flip one, squish the other. That’s me on the card you’re not using." />
 
-      <div className="mt-12 grid gap-5 md:grid-cols-2 md:gap-6">
+      <div data-dog="cross" className="relative mt-12 grid gap-5 md:grid-cols-2 md:gap-6">
         {philosophies.map((p, i) => {
           const other = philosophies[1 - i]
           const showPhoto = active === 1 - i

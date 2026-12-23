@@ -6,7 +6,7 @@ import { Spring } from '@/lib/spring'
 import type { BuildToy } from './types'
 
 const S = 1.62
-const PRIZES = ['tiger-small', 'pink-cat', 'gorilla-yellow', 'nugget', 'alien', 'gorilla-red', 'shark']
+const PRIZES = ['gorilla-yellow', 'nugget', 'alien', 'gorilla-red', 'clown-worm', 'spongebob']
 
 /** A blind box. Tap to open it; you do not get to choose what is inside. */
 export const palkiaBox: BuildToy = async (stage) => {

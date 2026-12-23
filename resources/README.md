@@ -27,17 +27,17 @@ photographs were kept whole and framed by `components/common/pinned.tsx`.
 
 | File | Treatment | Placed |
 |---|---|---|
-| `public/stickers/blob-hat.webp` | die-cut | Toolkit |
-| `public/stickers/flip-phone.webp` | die-cut (rembg) | Toolkit |
-| `public/stickers/frog-glitter.webp` | die-cut | on the receipt |
-| `public/stickers/dog-heart.webp` | die-cut | on the receipt |
+| `public/stickers/blob-hat.webp` | die-cut | in a matchbox |
+| `public/stickers/flip-phone.webp` | die-cut (rembg) | in a matchbox |
+| `public/stickers/frog-glitter.webp` | die-cut | in a matchbox |
+| `public/stickers/dog-heart.webp` | die-cut | in a matchbox |
 | `public/stickers/designer-badge.webp` | die-cut | on the receipt |
-| `public/stickers/succeed-crazy.webp` | photo, taped | beside the receipt |
-| `public/stickers/blob-cry.webp` | die-cut | What I do |
-| `public/stickers/dolphins-key-to-life.webp` | photo, taped | About |
-| `public/stickers/monkey-thinking.webp` | photo, polaroid | About |
-| `public/stickers/deer-blessin.webp` | photo, pinned | Contact |
-| `public/stickers/money-sign.webp` | photo, polaroid | Contact |
+| `public/stickers/succeed-crazy.webp` | photo, taped | Things I like |
+| `public/stickers/blob-cry.webp` | die-cut | in a matchbox |
+| `public/stickers/dolphins-key-to-life.webp` | photo, taped | Things I like |
+| `public/stickers/monkey-thinking.webp` | photo, polaroid | Things I like |
+| `public/stickers/deer-blessin.webp` | photo, pinned | Things I like |
+| `public/stickers/money-sign.webp` | photo, polaroid | Things I like |
 
 
 ## 3D textures and originals
@@ -46,3 +46,57 @@ photographs were kept whole and framed by `components/common/pinned.tsx`.
 `resources/originals/` keeps the full-size photos and covers that the site now
 serves as smaller WebP files. `scripts/assets/` holds two static cuts of Anek
 Latin (SIL Open Font License, included) for the share image.
+
+## Public domain library (December 2026)
+
+Everything here is marked public domain or CC0 by the archive it came from.
+
+### Matchbox labels, `public/labels`
+
+Scans from the MatchboxPosters collection on Wikimedia Commons, marked public
+domain there. Mostly from Sivakasi and around, makers unknown. The dates on the
+file pages are the uploader's guesses, and the prices suggest some are from the
+late 1950s or later. If a maker ever objects, swap the file: nothing depends on
+a particular one.
+
+| File | Source |
+|---|---|
+| `baby.webp` | [Child with Telephone - India (circa 1940s) - MBP1524543911](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Child_with_Telephone_-_India_%28circa_1940s%29_-_MBP1524543911.jpg) |
+| `bird.webp` | [Bird - India (circa 1940s) - MBP1524712925](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Bird_-_India_%28circa_1940s%29_-_MBP1524712925.jpg) |
+| `blue-bird.webp` | [Blue Bird - India (circa 1940s) - MBP1453385015](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Blue_Bird_-_India_%28circa_1940s%29_-_MBP1453385015.jpg) |
+| `chillies.webp` | [Red Chili Peppers - India (circa 1940s) - MBP1439183352](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Red_Chili_Peppers_-_India_%28circa_1940s%29_-_MBP1439183352.jpg) |
+| `cobra.webp` | [Black Cobra - India (circa 1940s) - MBP1524492995](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Black_Cobra_-_India_%28circa_1940s%29_-_MBP1524492995.jpg) |
+| `cow-head.webp` | [Cow Head - India (circa 1940s) - MBP1510420128](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Cow_Head_-_India_%28circa_1940s%29_-_MBP1510420128.jpg) |
+| `cycle.webp` | [Bicycle - India (circa 1940s) - MBP1472718190](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Bicycle_-_India_%28circa_1940s%29_-_MBP1472718190.jpg) |
+| `elephant-fight.webp` | [Fighting Elephants - India (circa 1940s) - MBP1524641127](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Fighting_Elephants_-_India_%28circa_1940s%29_-_MBP1524641127.jpg) |
+| `goat-head.webp` | [Goat Head - India (circa 1940s) - MBP1510484700](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Goat_Head_-_India_%28circa_1940s%29_-_MBP1510484700.jpg) |
+| `kangaroo.webp` | [Kangaroo with Joey - India (circa 1940s) - MBP1510591792](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Kangaroo_with_Joey_-_India_%28circa_1940s%29_-_MBP1510591792.jpg) |
+| `key.webp` | [Red Key - India (circa 1940s) - MBP1524911893](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Red_Key_-_India_%28circa_1940s%29_-_MBP1524911893.jpg) |
+| `lion.webp` | [Lion - India (circa 1940s) - MBP1524812315](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Lion_-_India_%28circa_1940s%29_-_MBP1524812315.jpg) |
+| `magic-horse.webp` | [Red Winged Horse - India (circa 1940s) - MBP1510604638](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Red_Winged_Horse_-_India_%28circa_1940s%29_-_MBP1510604638.jpg) |
+| `moon.webp` | [Jumping Deer - India (circa 1940s) - MBP1453398147](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Jumping_Deer_-_India_%28circa_1940s%29_-_MBP1453398147.jpg) |
+| `parrot.webp` | [Jamaica Parrot - India (circa 1940s) - MBP1535888501](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Jamaica_Parrot_-_India_%28circa_1940s%29_-_MBP1535888501.jpg) |
+| `penguin.webp` | [Penguin - India (circa 1940s) - MBP1037052459](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Penguin_-_India_%28circa_1940s%29_-_MBP1037052459.jpg) |
+| `pink-elephant.webp` | [Pink Elephant - India (circa 1940s) - MBP1510645088](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Pink_Elephant_-_India_%28circa_1940s%29_-_MBP1510645088.jpg) |
+| `rhino.webp` | [Rhinoceros - India (circa 1940s) - MBP1524923749](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Rhinoceros_-_India_%28circa_1940s%29_-_MBP1524923749.jpg) |
+| `spider.webp` | [Black Spider - India (circa 1940s) - MBP1453384261](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Black_Spider_-_India_%28circa_1940s%29_-_MBP1453384261.jpg) |
+| `tiger.webp` | [Leaping Tiger - India (circa 1940s) - MBP1453430567](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Leaping_Tiger_-_India_%28circa_1940s%29_-_MBP1453430567.jpg) |
+| `umbrella.webp` | [Black Umbrella - India (circa 1940s) - MBP1510318156](https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Black_Umbrella_-_India_%28circa_1940s%29_-_MBP1510318156.jpg) |
+
+### The Met, Open Access (CC0)
+
+| File | Work |
+|---|---|
+| `public/print/rays.webp` | [Star of Bethlehem Quilt, ca. 1845](https://www.metmuseum.org/art/collection/search/16293) |
+| `public/print/pinwheel.webp` | [Quilt, Star of Lemoyne variation, ca. 1860](https://www.metmuseum.org/art/collection/search/13902) |
+| `public/print/spider.webp` | [Quilt, Spiderweb pattern, ca. 1870](https://www.metmuseum.org/art/collection/search/16294) |
+| `public/print/indigo.webp` | [Textile with Blue and White Pattern, 13th to 14th century](https://www.metmuseum.org/art/collection/search/448535) |
+| `public/print/stars.webp` | [Star of Lemoyne Quilt, ca. 1846](https://www.metmuseum.org/art/collection/search/13906) |
+| `public/print/sunburst.webp` | [Star of Jerusalem Quilt, ca. 1820](https://www.metmuseum.org/art/collection/search/854570) |
+| `public/print/olive.webp` | [Quilt, Star of Bethlehem variation, ca. 1837 to 1850](https://www.metmuseum.org/art/collection/search/13884) |
+| `public/toys/elephant.webp` | [Eadweard Muybridge, Animal Locomotion, plate 733, 1887](https://www.metmuseum.org/art/collection/search/266431) |
+| `public/toys/cow.webp` | [Dressed Beef, Jokes series, 1890](https://www.metmuseum.org/art/collection/search/424669) |
+| `public/toys/blowfish.webp` | [Blowfish, Fish from American Waters, 1889](https://www.metmuseum.org/art/collection/search/420098) |
+
+Quilt tiles are crops of the repeat. `public/print/ink.webp` is generated by
+`scripts/gen-print-texture.py`.

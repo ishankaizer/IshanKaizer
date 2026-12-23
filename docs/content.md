@@ -87,6 +87,13 @@ Placeholders render until the real file exists, so nothing looks broken.
 The "Things I like" desk reads `src/data/likes.ts`; the toolkit reads `tools`
 in `src/data/about.ts`.
 
+Every sticker, photo and label is used in **one place only**. Before adding one,
+search for its file name; before reusing one, find another.
+
+- **Add a matchbox** to the desk: put the label in `public/labels/` and add an
+  entry with `kind: 'box'`. `inside` is the picture in its tray; without it the
+  box has matches in it.
+
 - **Add a wallpaper**: save a WebP under `public/likes/wallpapers/` and append
   it to `wallpapers`. The first entry is the default.
 - **Add a sticker** from a photo with a flat background:
@@ -105,7 +112,8 @@ in `src/data/about.ts`.
   a tilt. Record it in `resources/README.md`.
 - **Add or reassign a tool folder**: cut the icon with
   `python scripts/cutout.py in.jpg public/tools/name.webp --max 320` and point
-  the tool's `icon` at it.
+  the tool's `icon` at it. `line` is the sentence next to its toy, and the toy
+  itself is a component in `src/components/toys`, listed in `index.tsx` there.
 
 ## Generated assets
 
@@ -123,4 +131,6 @@ including where the shelf loops. A cover that fails to load shows the track name
 instead. Playing a record asks Apple's public search for the song
 and plays its 30 second clip (`src/lib/clips.ts`), so nothing is hosted here and
 nothing is requested until someone presses play. Keep the Apple Music link next
-to it. A song with no clip offers Spotify instead.
+to it. When a clip ends the next record on the shelf goes on. "Play the whole
+song" opens Apple's own player, which plays all of it to signed-in subscribers
+and a preview to everyone else. A song with no clip offers Spotify instead.

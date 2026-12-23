@@ -47,6 +47,8 @@ rules that are easy to get wrong.
 ```
 src/
   components/
+    dog/      the long dog that runs behind the page
+    toys/     what is inside each folder
     ui/       shadcn primitives (Button, Badge) bound to brand tokens
     common/   Container, Section, WorkIndex, Pinned, Seo, ...
     layout/   Nav, Footer, RootLayout, CustomCursor, ThemeToggle

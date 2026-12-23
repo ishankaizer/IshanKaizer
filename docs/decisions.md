@@ -886,3 +886,29 @@ theme, "Touch" is something soft to squeeze. The photo on the other card stays.
 Handling sounds are synthesised in `src/lib/sound.ts` (no files) and switched on
 with the speaker in the nav. A portfolio gets opened in offices. Records are the
 exception, since pressing play is asking.
+
+## D48. One long printed page, and one long dog
+
+The owner said the sections felt like separate ideas. Two things now hold them
+together. Every section is a sheet in the same print: flat ink, the same paper
+grain, a halftone where one colour takes over from the next. And one dog, cut
+from museum quilts, runs from About to the footer behind all of it.
+
+- The colours come from the matchbox labels, which fit his folder art and the
+  project colours that were already there.
+- The nav takes the colour of the section under it.
+- The projects were left alone on purpose. The sheets only overlap their edges.
+
+## D49. The folders have something in them
+
+They used to be pictures that fanned out covers. Each now opens into a small
+working joke about its program, with the projects it was used on beside it. The
+Claude Code and ChatGPT ones say they are not the real thing.
+
+## D50. Nothing is used twice
+
+Five near-identical worms, the same stickers on the hero, desk, stamps and blind
+box: gone. Each picture has one home. Decorations pinned to sections for no
+reason moved to the desk, which is where things he likes belong. New ones are
+public domain: matchbox labels, quilts, an 1890 card, Muybridge's elephant.
+Sources are in `resources/README.md`.

@@ -213,14 +213,14 @@ export function Experience() {
   }, [])
 
   return (
-    <section id="experience" className="relative z-[1] scroll-mt-16 overflow-x-clip pb-20 pt-20 sm:pb-28 sm:pt-28 lg:pt-32">
+    <section id="experience" data-tone="pool" className="sheet scroll-mt-16 overflow-x-clip pb-20 pt-20 sm:pb-28 sm:pt-28 lg:pt-32">
       <Container>
         <SectionHeader title={receipt.heading} description={receipt.lead} />
       </Container>
 
       <div className="receipt-world relative mx-auto mt-14 w-[calc(100%-2rem)] max-w-[640px] sm:mt-20">
         <div aria-hidden className="receipt-shadow" />
-        <div ref={paper} className="receipt-paper relative" style={{ clipPath: perforated(width) }}>
+        <div ref={paper} data-dog="cross" className="receipt-paper relative" style={{ clipPath: perforated(width) }}>
           <div className="px-6 pb-12 pt-12 font-receipt text-[0.86rem] uppercase leading-snug tracking-[0.02em] sm:px-10 sm:text-[0.95rem]">
             <p className="text-center text-[clamp(1.7rem,8vw,2.6rem)] font-bold leading-none tracking-normal [transform:scaleY(1.5)]">
               {site.name}
@@ -263,10 +263,7 @@ export function Experience() {
         <Stub key={width} />
 
         {/* Margins only, never over the print. */}
-        <Pinned src="/stickers/frog-glitter.webp" className="hidden w-28 lg:block" tilt={14} />
-        <Pinned src="/stickers/dog-heart.webp" className="hidden w-28 lg:block" tilt={-10} />
         <Pinned src="/stickers/designer-badge.webp" className="hidden w-28 lg:block" tilt={8} />
-        <Pinned src="/stickers/succeed-crazy.webp" variant="taped" className="hidden w-40 lg:block" tilt={-7} />
       </div>
     </section>
   )

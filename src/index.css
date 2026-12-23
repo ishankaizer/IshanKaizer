@@ -281,37 +281,190 @@
   transform-origin: left center;
 }
 
-/* Toolkit folders. The ones used on a project here have its cover filed inside,
-   and it slides up out of the folder when you reach for it. */
+/* Toolkit folders. The front flap tips forward and the pages inside show when
+   you reach for one. The open one stays that way, because its sheet is out. */
+.folder {
+  border-radius: 0.5rem;
+}
 .folder__icon {
   position: relative;
   z-index: 1;
-  filter: drop-shadow(0 8px 12px rgba(27, 25, 30, 0.2));
-  transition: transform 0.5s var(--ease-mech);
+  filter: drop-shadow(0 6px 5px rgba(27, 25, 30, 0.28));
+  transition: transform 0.45s var(--ease-mech);
   transform-origin: 50% 100%;
 }
 .folder:is(:hover, :focus-visible, [data-open='true']) .folder__icon {
-  transform: perspective(420px) rotateX(-20deg);
+  transform: perspective(420px) rotateX(-30deg);
 }
-.folder__sheet {
+.folder:active .folder__icon {
+  transform: perspective(420px) rotateX(-12deg) scale(0.96);
+}
+.folder__page {
   position: absolute;
-  left: 50%;
-  bottom: 12%;
-  width: 62%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border: 3px solid #fff;
+  inset: 16% 9% 12%;
+  border: 2px solid #1b191e;
   border-radius: 3px;
-  box-shadow: 0 3px 8px rgba(27, 25, 30, 0.3);
-  opacity: 0;
-  transform: translate(-50%, 0) scale(0.9);
-  transition:
-    transform 0.55s var(--ease-mech),
-    opacity 0.15s ease;
+  background: #fffdf8;
+  transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
-.folder:is(:hover, :focus-visible, [data-open='true']) .folder__sheet {
-  opacity: 1;
-  transform: translate(calc(-50% + var(--fan-x)), -78%) rotate(var(--fan-r));
+.folder__page--two {
+  background: #f7c62f;
+}
+.folder:is(:hover, :focus-visible, [data-open='true']) .folder__page {
+  transform: translateY(-24%) rotate(-5deg);
+}
+.folder:is(:hover, :focus-visible) .folder__page--two,
+.folder[data-open='true'] .folder__page--two {
+  transform: translateY(-15%) rotate(4deg);
+}
+.folder__name {
+  display: inline-block;
+  margin-top: 0.6rem;
+  border-radius: 0.3rem;
+  padding: 0.15rem 0.5rem;
+  font-weight: 650;
+  line-height: 1.15;
+  font-size: clamp(0.82rem, 1.5vw, 1.05rem);
+  color: #1b191e;
+  background: #fbeed3;
+}
+.folder[data-open='true'] .folder__name {
+  color: #fbeed3;
+  background: #1b191e;
+}
+.filed {
+  display: block;
+  width: 8.25rem;
+  overflow: hidden;
+  border: 2px solid #1b191e;
+  border-radius: 0.35rem;
+  background: #fffdf8;
+  transition: transform 0.25s var(--ease-mech);
+}
+.filed:hover {
+  transform: translateY(-4px) rotate(-1.5deg);
+}
+
+/* What is inside them: see src/components/toys. */
+.toy-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+}
+.toy-checks {
+  background: repeating-conic-gradient(#d4d0c8 0 25%, #fff 0 50%) 0 0 / 24px 24px;
+}
+.toy-note {
+  position: absolute;
+  border-radius: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: #1b191e;
+  background: #fbeed3;
+}
+.toy-button {
+  min-height: 2.75rem;
+  border-radius: 999px;
+  padding: 0 1.1rem;
+  font-weight: 650;
+  color: #1b191e;
+  background: #ffd35c;
+}
+.toy-button:active {
+  scale: 0.96;
+}
+.toy-slider {
+  position: absolute;
+  inset: auto 0.75rem 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  padding: 0 1.1rem;
+  font-weight: 650;
+  background: #fbeed3;
+}
+.toy-slider input {
+  min-width: 0;
+  flex: 1;
+  height: 2.75rem;
+  accent-color: #c22f1f;
+}
+.toy-ball {
+  position: absolute;
+  left: 79.5%;
+  top: 72%;
+  width: 11%;
+  aspect-ratio: 1;
+  margin-left: -5.5%;
+  border: 3px solid #1b191e;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffb09a 0 14%, #e2553c 15%);
+  animation: toy-ball 1.15s infinite alternate;
+  animation-delay: 0.15s;
+}
+@keyframes toy-ball {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -430%;
+  }
+}
+.toy-born {
+  animation: toy-born 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes toy-born {
+  from {
+    transform: translateY(20%) scale(0.5, 0.2);
+  }
+}
+.creature {
+  animation: creature-breathe 1.9s ease-in-out infinite alternate;
+  transform-origin: 50% 100%;
+}
+@keyframes creature-breathe {
+  to {
+    transform: scale(1.03, 0.96);
+  }
+}
+.creature__eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: creature-blink 3.8s infinite;
+}
+@keyframes creature-blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+.toy-dots i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 2px;
+  border-radius: 50%;
+  background: #1b191e;
+  animation: toy-dot 0.6s ease-in-out infinite alternate;
+}
+.toy-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.toy-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes toy-dot {
+  to {
+    transform: translateY(-5px);
+  }
 }
 
 /* Things I like: a wallpaper desk with draggable stickers. Sizes scale with
@@ -359,6 +512,43 @@
   border: 5px solid #fbf8f1;
   border-bottom-width: 14px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+/* Matchboxes: the label is wrapped round the sleeve and the tray slides out of
+   the top when one is tapped. */
+.matchbox__sleeve {
+  position: relative;
+  z-index: 1;
+  border: 2px solid #1b191e;
+  border-bottom: 9px solid #4a2b22;
+  border-radius: 2px;
+}
+.matchbox__tray {
+  position: absolute;
+  inset: 3% 5% 8%;
+  overflow: hidden;
+  border: 2px solid #1b191e;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(27, 25, 30, 0.3), transparent 14% 86%, rgba(27, 25, 30, 0.3)), #d9b98a;
+  transition: transform 0.45s cubic-bezier(0.25, 1.25, 0.5, 1);
+}
+[data-open='true'] .matchbox__tray {
+  transform: translateY(-72%);
+}
+.desk-sticker .matchbox__thing {
+  width: 86%;
+  height: 64%;
+  margin: 5% auto 0;
+  object-fit: contain;
+  filter: none;
+}
+.matchbox__matches {
+  position: absolute;
+  inset: 7% 12% 0;
+  background:
+    linear-gradient(#b3271a 0 15%, transparent 15%),
+    linear-gradient(#f1d9a6, #f1d9a6);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 10px);
+  mask: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 10px);
 }
 @keyframes sticker-drift {
   from {
@@ -441,6 +631,288 @@
   right: 100%;
   top: 6%;
   margin-right: 2.75rem;
+}
+
+/* The page is one long run of printed sheets. Each section is a flat ink with
+   the same paper showing through (public/print/ink.webp), and hands over to the
+   next through a halftone: `::after` is the sheet, `::before` the dots that
+   creep up over the one before it. Both sit under the long dog, which sits
+   under everything you can read. */
+.sheets {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  --halftone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='153'%3E%3Ccircle cx='13' cy='10.2' r='2.2'/%3E%3Ccircle cx='0' cy='27.2' r='3.7'/%3E%3Ccircle cx='26' cy='27.2' r='3.7'/%3E%3Ccircle cx='13' cy='44.2' r='5.4'/%3E%3Ccircle cx='0' cy='61.2' r='7.1'/%3E%3Ccircle cx='26' cy='61.2' r='7.1'/%3E%3Ccircle cx='13' cy='78.2' r='8.9'/%3E%3Ccircle cx='0' cy='95.2' r='10.7'/%3E%3Ccircle cx='26' cy='95.2' r='10.7'/%3E%3Ccircle cx='13' cy='112.2' r='12.6'/%3E%3Ccircle cx='0' cy='120.7' r='8.8'/%3E%3Ccircle cx='26' cy='120.7' r='8.8'/%3E%3Ccircle cx='0' cy='129.2' r='14.5'/%3E%3Ccircle cx='26' cy='129.2' r='14.5'/%3E%3Ccircle cx='13' cy='137.7' r='10.2'/%3E%3Ccircle cx='13' cy='146.2' r='16.5'/%3E%3Ccircle cx='0' cy='154.7' r='11.5'/%3E%3Ccircle cx='26' cy='154.7' r='11.5'/%3E%3Crect y='144' width='26' height='9'/%3E%3C/svg%3E");
+}
+.sheet {
+  --sheet: var(--paper);
+  --motif: linear-gradient(transparent, transparent);
+  position: relative;
+  color: var(--ink);
+}
+.sheet::after,
+.sheet::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  background: url("/print/ink.webp") 0 0 / 512px, linear-gradient(var(--sheet), transparent 200px), var(--motif), var(--sheet);
+}
+.sheet::after {
+  top: 0;
+  bottom: 0;
+  z-index: -3;
+}
+.sheet::before {
+  bottom: calc(100% - 1px);
+  height: 153px;
+  z-index: -2;
+  background: url("/print/ink.webp") 0 0 / 512px, var(--sheet);
+  -webkit-mask: var(--halftone) 50% 100% / 26px 153px repeat-x;
+  mask: var(--halftone) 50% 100% / 26px 153px repeat-x;
+}
+.sheet[data-tone]:not([data-tone='paper']) {
+  --ink-soft: #35303a;
+  --ink-mute: #3f3943;
+  --brand-strong: #4a2437;
+}
+.sheet[data-tone='paper']::before {
+  content: none;
+}
+.sheet[data-tone='paper'] {
+  --motif: radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--ink) 9%, transparent) 0 2px, transparent 2.4px) 0 0 / 15px 15px;
+}
+.sheet[data-tone='rose'] {
+  --sheet: #f3b4c2;
+  --motif: radial-gradient(circle at 25% 25%, #ee9db0 0 38px, transparent 38.6px) 0 0 / 220px 220px,
+    radial-gradient(circle at 75% 75%, #ee9db0 0 38px, transparent 38.6px) 0 0 / 220px 220px;
+}
+.sheet[data-tone='yolk'] {
+  --sheet: #f7c62f;
+  --motif: repeating-conic-gradient(from 0deg at 74% 18rem, #f2b41b 0 6deg, transparent 6.12deg 12deg);
+}
+.sheet[data-tone='pool'] {
+  --sheet: #72c6bf;
+  --motif: radial-gradient(circle at 50% 100%, transparent 0 20px, #5db6af 20.6px 30px, transparent 30.6px 44px, #5db6af 44.6px 54px, transparent 54.6px) 0 0 / 120px 60px;
+}
+.sheet[data-tone='mango'] {
+  --sheet: #f49b4c;
+  --motif: repeating-linear-gradient(90deg, #ee8a37 0 36px, transparent 36px 72px);
+}
+.sheet[data-tone='leaf'] {
+  --sheet: #b9cf5e;
+  --motif: repeating-linear-gradient(90deg, rgba(127, 156, 40, 0.42) 0 34px, transparent 34px 68px),
+    repeating-linear-gradient(0deg, rgba(127, 156, 40, 0.42) 0 34px, transparent 34px 68px);
+}
+.sheet[data-tone='sky'] {
+  --sheet: #8db6ee;
+}
+.sheet[data-tone='chilli'] {
+  --sheet: #c22f1f;
+  --motif: repeating-conic-gradient(from 0deg at 50% 100%, #b02517 0 5deg, transparent 5.1deg 10deg);
+  --ink: #fff3df;
+  --ink-soft: #ffe6cb;
+  --ink-mute: #ffdcc0;
+  --brand-strong: #ffd35c;
+  --hairline: rgba(255, 243, 223, 0.4);
+  --ring: #ffd35c;
+}
+.dark .sheet[data-tone]:not([data-tone='paper']) {
+  --ink-soft: #d9d3dd;
+  --ink-mute: #c9c1cd;
+  --brand-strong: #f3b9d2;
+}
+.dark .sheet[data-tone='rose'] {
+  --sheet: #4b1f30;
+  --motif: radial-gradient(circle at 25% 25%, #56263a 0 38px, transparent 38.6px) 0 0 / 220px 220px,
+    radial-gradient(circle at 75% 75%, #56263a 0 38px, transparent 38.6px) 0 0 / 220px 220px;
+}
+.dark .sheet[data-tone='yolk'] {
+  --sheet: #4a350a;
+  --motif: repeating-conic-gradient(from 0deg at 74% 18rem, #553e10 0 6deg, transparent 6.12deg 12deg);
+}
+.dark .sheet[data-tone='pool'] {
+  --sheet: #0f3b3c;
+  --motif: radial-gradient(circle at 50% 100%, transparent 0 20px, #174748 20.6px 30px, transparent 30.6px 44px, #174748 44.6px 54px, transparent 54.6px) 0 0 / 120px 60px;
+}
+.dark .sheet[data-tone='mango'] {
+  --sheet: #51260c;
+  --motif: repeating-linear-gradient(90deg, #5c2e12 0 36px, transparent 36px 72px);
+}
+.dark .sheet[data-tone='leaf'] {
+  --sheet: #2d370f;
+  --motif: repeating-linear-gradient(90deg, rgba(120, 146, 40, 0.16) 0 34px, transparent 34px 68px),
+    repeating-linear-gradient(0deg, rgba(120, 146, 40, 0.16) 0 34px, transparent 34px 68px);
+}
+.dark .sheet[data-tone='sky'] {
+  --sheet: #17294a;
+}
+.dark .sheet[data-tone='chilli'] {
+  --sheet: #5e140d;
+  --motif: repeating-conic-gradient(from 0deg at 50% 100%, #531009 0 5deg, transparent 5.1deg 10deg);
+  --ink-soft: #ffe6cb;
+  --ink-mute: #f7cfb3;
+  --brand-strong: #ffd35c;
+}
+/* The projects keep their own colour edge to edge. The sheets above and below
+   only bite into it. */
+.sheet--over::before {
+  z-index: 1;
+  height: 84px;
+  -webkit-mask-size: 14.3px 84px;
+  mask-size: 14.3px 84px;
+}
+.sheet-foot {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 84px;
+  pointer-events: none;
+  background: url("/print/ink.webp") 0 0 / 512px, var(--paper);
+  -webkit-mask: var(--halftone) 50% 100% / 14.3px 84px repeat-x;
+  mask: var(--halftone) 50% 100% / 14.3px 84px repeat-x;
+  transform: scaleY(-1);
+}
+
+/* The long dog: see src/components/dog. `--girth` is how fat he is, the same
+   number `girthFor` works out for the part drawn between his two ends. */
+.sheets {
+  --girth: clamp(62px, 10.8vw, 156px);
+}
+.long-dog {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.long-dog__edge,
+.dog-edge {
+  stroke: #1b191e;
+}
+.dog-end {
+  position: relative;
+  user-select: none;
+}
+.dog-tail {
+  transform-origin: 84px 140px;
+  animation: dog-wag 1.6s ease-in-out infinite alternate;
+}
+.dog-tail--glad {
+  animation:
+    dog-wag 0.13s ease-in-out 12 alternate,
+    dog-wag 1.6s ease-in-out 1.6s infinite alternate;
+}
+.dog-skull {
+  transform-origin: 262px 140px;
+  transition: transform 0.35s var(--ease-mech);
+}
+.dog-jaw {
+  transform-origin: 186px 150px;
+}
+.dog-jaw--bark {
+  animation: dog-bark 0.42s ease-out;
+}
+.dog-ear {
+  transform-origin: 250px 90px;
+}
+.dog-ear--flap {
+  animation: dog-flap 0.7s ease-out;
+}
+.dog-woof {
+  position: absolute;
+  left: -4%;
+  top: -12%;
+  font-size: clamp(1.8rem, 4vw, 3.4rem);
+  color: var(--ink);
+  pointer-events: none;
+  animation: dog-woof 1.1s var(--ease-mech) both;
+}
+@keyframes dog-wag {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(13deg);
+  }
+}
+@keyframes dog-bark {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-19deg);
+  }
+  50% {
+    transform: rotate(-3deg);
+  }
+  70% {
+    transform: rotate(-14deg);
+  }
+}
+@keyframes dog-flap {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: rotate(-30deg);
+  }
+  45% {
+    transform: rotate(9deg);
+  }
+  70% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes dog-woof {
+  0% {
+    opacity: 0;
+    transform: translate(30%, 40%) rotate(-4deg) scale(0.5);
+  }
+  25%,
+  65% {
+    opacity: 1;
+    transform: rotate(-9deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-6%, -20%) rotate(-11deg);
+  }
+}
+
+.print-frame {
+  border: 10px solid #fbf6ea;
+  outline: 3px solid #1b191e;
+  box-shadow: 10px 14px 0 rgba(27, 25, 30, 0.2);
+}
+
+/* Anything you read or fill in on a dark sheet goes on a slip of label paper. */
+.leaflet {
+  --ink: #1b191e;
+  --ink-soft: #35303a;
+  --ink-mute: #554f59;
+  --card: #fffdf8;
+  --paper: #fffdf8;
+  --brand: #a8271a;
+  --ring: #a8271a;
+  color: var(--ink);
+  background: url("/print/ink.webp") 0 0 / 512px, #fbeed3;
+  box-shadow: 8px 10px 0 rgba(27, 25, 30, 0.22);
+}
+.match-label {
+  border: 3px solid var(--ink);
+  outline: 9px solid var(--sheet);
+  box-shadow: 0 0 0 14px var(--ink);
+  margin: 14px;
+}
+.match-label__strip {
+  position: relative;
+  color: #1b191e;
+  background: url("/print/ink.webp") 0 0 / 512px, #f7c62f;
+  border-top: 7px solid #1b191e;
 }
 
 /* Things pinned to the page: a die-cut sticker (shares .sticker), or a photo in

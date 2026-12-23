@@ -13,6 +13,7 @@ const Pile = memo(function Pile() {
     <div
       key={s.id}
       data-tilt={s.r}
+      data-open={s.kind === 'box' ? 'false' : undefined}
       className="desk-sticker absolute"
       style={{
         left: `${s.x}%`,
@@ -23,6 +24,15 @@ const Pile = memo(function Pile() {
       }}
     >
       <span className="drift block" style={{ animationDuration: `${s.drift}s`, animationDelay: `${-s.drift / 2}s` }}>
+        {s.kind === 'box' && (
+          <span aria-hidden className="matchbox__tray">
+            {s.inside ? (
+              <img src={s.inside} alt="" loading="lazy" decoding="async" draggable={false} className="matchbox__thing" />
+            ) : (
+              <span className="matchbox__matches" />
+            )}
+          </span>
+        )}
         <img
           src={s.src}
           alt={s.alt}
@@ -31,7 +41,7 @@ const Pile = memo(function Pile() {
           draggable={false}
           loading="lazy"
           decoding="async"
-          className={cn('block h-auto w-full select-none', s.kind === 'photo' && 'sticker--photo')}
+          className={cn('block h-auto w-full select-none', s.kind === 'photo' && 'sticker--photo', s.kind === 'box' && 'matchbox__sleeve')}
         />
       </span>
     </div>
@@ -73,12 +83,12 @@ export function Likes() {
 
   const cycle = (dir: 1 | -1) => setWall((w) => (w + dir + wallpapers.length) % wallpapers.length)
   const pill =
-    'inline-flex min-h-11 items-center gap-2 rounded-full border border-ink/25 px-4 font-semibold text-ink transition-colors hover:bg-ink hover:text-paper'
+    'inline-flex min-h-11 items-center gap-2 rounded-full border border-ink/25 bg-card px-4 font-semibold text-ink transition-colors hover:bg-ink hover:text-paper'
 
   return (
-    <section id="likes" aria-labelledby="likes-title" className="scroll-mt-16">
+    <section id="likes" aria-labelledby="likes-title" data-tone="sky" className="sheet scroll-mt-16">
       <Container className="flex flex-col gap-8 pb-10 pt-20 sm:pt-28 lg:flex-row lg:items-end lg:justify-between">
-        <SectionHeader id="likes-title" title="Things I like" description="Go on, throw them around." />
+        <SectionHeader id="likes-title" title="Things I like" description="Go on, throw them around. The matchboxes open if you tap them." />
         <div className="flex flex-wrap items-center gap-2">
           {touch && (
             <button type="button" className={pill} aria-pressed={loose} onClick={() => setLoose((l) => !l)}>
@@ -94,7 +104,7 @@ export function Likes() {
             <Undo2 className="size-4" />
             Tidy up
           </button>
-          <div className="flex items-center rounded-full border border-ink/25 text-ink">
+          <div className="flex items-center rounded-full border border-ink/25 bg-card text-ink">
             <button
               type="button"
               aria-label="Previous wallpaper"
@@ -122,7 +132,7 @@ export function Likes() {
         ref={board}
         data-idle={idle}
         data-loose={loose}
-        className="likes-board relative isolate h-[80svh] max-h-[900px] min-h-[560px] overflow-hidden"
+        className="likes-board relative isolate border-y-[7px] border-[#1b191e] h-[80svh] max-h-[900px] min-h-[560px] overflow-hidden"
       >
         <div aria-hidden className="absolute inset-0 -z-10">
           {wallpapers.map((w, i) => (

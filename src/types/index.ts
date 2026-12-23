@@ -70,6 +70,8 @@ export interface Tool {
   icon: string
   width: number
   height: number
+  /** One line about the toy inside the folder. */
+  line: string
 }
 
 export interface Wallpaper {
@@ -81,8 +83,8 @@ export interface Sticker {
   id: string
   src: string
   alt: string
-  /** `photo` keeps its rectangle and gets a print border; `cutout` is die-cut. */
-  kind: 'cutout' | 'photo'
+  /** `photo` keeps its rectangle and gets a print border, `cutout` is die-cut, `box` is a matchbox that slides open. */
+  kind: 'cutout' | 'photo' | 'box'
   /** Intrinsic pixel size of the file. */
   iw: number
   ih: number
@@ -95,6 +97,8 @@ export interface Sticker {
   r: number
   /** Idle drift period in seconds. */
   drift: number
+  /** What a box has in it, if not matches. */
+  inside?: string
 }
 
 export interface Philosophy {
@@ -104,3 +108,6 @@ export interface Philosophy {
   /** Shown in the other card while this one is hovered. */
   image: { src: string; alt: string; width: number; height: number }
 }
+
+/** The inks sections are printed in. Values live under `.sheet` in index.css. */
+export type Tone = 'paper' | 'rose' | 'yolk' | 'pool' | 'mango' | 'leaf' | 'sky' | 'chilli'

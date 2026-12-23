@@ -11,6 +11,8 @@ Real, low-risk, and safe to pick up when touching the surrounding code.
 ## Unverified
 
 - The 3D has only been run in software rendering, never on a real phone or GPU.
+- Apple's embedded player for whole songs has only been tested with a stand-in,
+  because its host was not reachable from where it was built.
 
 ## Environment notes
 

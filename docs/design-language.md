@@ -49,10 +49,14 @@ Ordering principle when values conflict:
 
 ## Materials (colour)
 
-A photo studio's neutral grey, near-black ink, and one plum accent (`#6b3a52`
-light, `#b9467e` dark). The ground is neutral so that objects, stickers and
-project colours carry the colour. See D37 and D38 in
-[`decisions.md`](./decisions.md).
+The page is one run of printed sheets (D48). The hero is neutral grey paper, the
+projects keep their own colours, and every section after that is a flat ink taken
+from old matchbox labels: rose, yolk, pool, mango, leaf, sky, chilli. They are
+set with `data-tone` on a `.sheet`; the values, light and dark, are in
+`src/index.css`. The same paper grain (`public/print/ink.webp`) shows through all
+of them and each hands over to the next through a halftone. Near-black ink and
+one plum accent (`#6b3a52` light, `#b9467e` dark) stay the same throughout.
+Anything you fill in or read closely sits on a `.leaflet`, a slip of label paper.
 
 Tokens are defined in `src/index.css` on `:root` and `.dark`. The **token API is
 stable** (`--paper`, `--ink`, `--brand`, ...) so components keep working when the
@@ -103,8 +107,8 @@ add a third party font request.
 ## Layout
 
 - `Container`: `max-w-[1180px]` with responsive padding. The standard page gutter.
-- `Section`: the standard vertical rhythm (`py-20 sm:py-28 lg:py-32`), with
-  optional `band` (recessed background).
+- `Section`: the standard vertical rhythm (`py-20 sm:py-28 lg:py-32`) and the
+  `tone` it is printed in.
 - `.prose-measure`: `max-width: 68ch` for reading columns.
 
 Sections that need their own identity (the hero, About) compose their own layout
@@ -115,5 +119,8 @@ look like the same template.
 
 Depth is real or it is absent: 3D objects are lit by one key light from the top
 left and cast one soft shadow, and CSS shadows on stickers and paper fall the
-same way. There is no background decoration. See
-[`3d.md`](./3d.md).
+same way. See [`3d.md`](./3d.md).
+
+One thing runs behind everything: a very long quilted dog (`src/components/dog`).
+His back end is in About, his head is in the footer. He is what ties the sections
+together, so nothing else decorates the background. He never runs under words.

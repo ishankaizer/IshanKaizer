@@ -1,36 +1,21 @@
 import { Container } from '@/components/common/container'
-import { Pinned } from '@/components/common/pinned'
 import { Portrait } from '@/components/common/portrait'
+import { Rump } from '@/components/dog/ends'
 import { about } from '@/data/about'
 
+/** Who he is, and the back half of the dog, who is standing on his picture. */
 export function About() {
   return (
-    <section id="about" aria-label="About" className="relative scroll-mt-16 overflow-hidden">
-      {/* Portrait, behind the text: right-anchored, faded, masked into paper. */}
-      <Portrait
-        alt=""
-        className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[48%] opacity-60 [mask-image:linear-gradient(to_left,black_20%,transparent_92%)] md:block"
-      />
-
-      <Container className="relative py-24 sm:py-32 lg:py-44">
-        <p className="display max-w-[13ch] text-[clamp(2.6rem,7vw,6rem)] text-ink md:max-w-[12ch]">{about.statement}</p>
-        <p className="mt-10 max-w-xl text-lg text-ink-soft sm:text-xl">{about.sub}</p>
-
-        <Portrait className="mt-12 aspect-[4/5] w-full max-w-xs rounded-lg md:hidden" />
-
-        <Pinned
-          src="/stickers/monkey-thinking.webp"
-          variant="polaroid"
-          caption="deciding"
-          className="right-[4%] top-14 hidden w-36 md:block lg:top-16 lg:w-40"
-          tilt={6}
-        />
-        <Pinned
-          src="/stickers/dolphins-key-to-life.webp"
-          variant="taped"
-          className="bottom-10 left-[64%] hidden w-36 md:block lg:w-44"
-          tilt={-5}
-        />
+    <section id="about" aria-label="About" data-tone="rose" className="sheet sheet--over scroll-mt-16">
+      <Container className="grid items-end gap-x-10 gap-y-16 pb-24 pt-24 sm:pb-32 sm:pt-32 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:pb-44 lg:pt-40">
+        <div className="lg:self-center">
+          <p className="display text-[clamp(2.6rem,6.6vw,5.6rem)] text-ink">{about.statement}</p>
+          <p className="mt-10 max-w-xl text-lg text-ink-soft sm:text-xl">{about.sub}</p>
+        </div>
+        <div className="relative mt-[calc(var(--girth)*1.9)] w-[min(72%,20rem)] lg:mt-[calc(var(--girth)*1.6)] lg:w-full lg:max-w-[21rem]">
+          <Rump className="!absolute bottom-[calc(100%-6px)] left-[6%]" />
+          <Portrait className="print-frame aspect-[4/5] w-full" />
+        </div>
       </Container>
     </section>
   )

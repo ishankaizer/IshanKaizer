@@ -53,8 +53,9 @@ export function Hero() {
   return (
     <section
       id="hero"
+      data-tone="paper"
       data-hero-ready={ready ? 'true' : 'false'}
-      className={cn('relative overflow-hidden', intro && 'hero-intro')}
+      className={cn('sheet overflow-hidden', intro && 'hero-intro')}
     >
       {intro && <Intro onReveal={() => setReady(true)} onDone={finish} />}
 

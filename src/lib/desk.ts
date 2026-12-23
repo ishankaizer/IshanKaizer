@@ -31,7 +31,7 @@ export function createDesk(board: HTMLElement, isLoose: () => boolean, still: bo
     const tilt = Number(el.dataset.tilt)
     return { el, tilt, x: 0, y: 0, r: tilt, vx: 0, vy: 0, vr: 0, size: 1, goal: null }
   })
-  let held: { body: Body; id: number; at: number } | null = null
+  let held: { body: Body; id: number; at: number; far: number } | null = null
   let top = 2
   let frame = 0
   let last = 0
@@ -122,7 +122,7 @@ export function createDesk(board: HTMLElement, isLoose: () => boolean, still: bo
     const el = (e.target as Element).closest<HTMLElement>('[data-tilt]')
     const body = bodies.find((b) => b.el === el)
     if (!body) return
-    held = { body, id: e.pointerId, at: performance.now() }
+    held = { body, id: e.pointerId, at: performance.now(), far: 0 }
     body.goal = null
     body.vx = body.vy = body.vr = 0
     body.el.style.zIndex = String((top += 1))
@@ -142,6 +142,7 @@ export function createDesk(board: HTMLElement, isLoose: () => boolean, still: bo
     const now = performance.now()
     const gap = Math.max(8, now - held.at) / 1000
     held.at = now
+    held.far += Math.hypot(dx, dy)
     const b = held.body
     const edge = range(b)
     b.x = clamp(b.x + dx, edge.left - 30, edge.right + 30)
@@ -158,9 +159,12 @@ export function createDesk(board: HTMLElement, isLoose: () => boolean, still: bo
     const edge = range(b)
     b.vx ||= b.x < edge.left || b.x > edge.right ? 5 : 0
     b.vy ||= b.y < edge.up || b.y > edge.down ? 5 : 0
+    // A tap that goes nowhere slides a box open or shut.
+    const tapped = held.far < 6 && b.el.dataset.open !== undefined
+    if (tapped) b.el.dataset.open = String(b.el.dataset.open === 'false')
     held = null
     board.dataset.held = 'false'
-    sound('pop')
+    sound(tapped ? 'box' : 'pop')
     wake()
   }
   const first = (e: PointerEvent) => {

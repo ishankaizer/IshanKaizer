@@ -142,14 +142,31 @@ Dragging the record scratches it.
 
 
 Drag or flick with momentum, endless in both directions. Only the records near
-the viewport are mounted. A drag never counts as a click.
+the viewport are mounted. A drag never counts as a click. Resting a mouse on the
+shelf stops the drift, but a drag, a trackpad swipe or shift and the wheel still
+moves it. Once a clip ends the next record goes on; a small bar follows you down
+the page so it can be stopped from anywhere.
+
+### The long dog (`components/dog`)
+
+`route.ts` measures the sections and draws one line through them, `long-dog.tsx`
+paints it, `ends.tsx` is the tail and the head. He is laid out again when a
+section changes size and is otherwise still, so scrolling costs nothing. He is
+kept out of the text column and only crosses behind things marked
+`data-dog="cross"`. Only the tail, eyes, ears and jaw move.
+
+### Folders (`sections/skills.tsx`, `components/toys`)
+
+Picking a folder flies its sheet out of it. The sheet is always there: the flight
+is a Web Animation on top, so a skipped one changes nothing. The toys load when
+the section is near.
 
 ### Things I like (`sections/likes.tsx`)
 
 Stickers carry the speed they are thrown with and stay inside the board. Shake
 scatters them, Tidy up returns them. One loop in `src/lib/desk.ts` moves them
 all and sleeps when nothing moves. On touch the board scrolls the page until
-"Let me drag" is pressed.
+"Let me drag" is pressed. Tapping a matchbox slides it open.
 
 ### Route mask (`components/common/route-mask.tsx`)
 

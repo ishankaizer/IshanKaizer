@@ -17,6 +17,8 @@ export type SoundName =
   | 'bubbles'
   | 'dial'
   | 'box'
+  | 'bark'
+  | 'strike'
 
 const KEY = 'sound'
 let on = false
@@ -131,6 +133,17 @@ const recipes: Record<SoundName, () => void> = {
   boing: () => {
     tone(150, 330, 0.09, 0.34)
     tone(330, 190, 0.16, 0.22, 0.08)
+  },
+  bark: () => {
+    for (const at of [0, 0.19]) {
+      tone(300, 520, 0.05, 0.3, at, 'sawtooth')
+      tone(520, 170, 0.11, 0.42, at + 0.04, 'sawtooth')
+      noise(900, 1.2, 0.1, 0.4, at + 0.02)
+    }
+  },
+  strike: () => {
+    for (let i = 0; i < 5; i++) noise(3600 + i * 500, 1.1, 0.05, 0.3, i * 0.03)
+    noise(1500, 0.6, 0.5, 0.35, 0.16)
   },
   bell: () => {
     for (const [f, v] of [[1046, 0.2], [2093, 0.08], [2793, 0.05]]) tone(f, f, 1.1, v)

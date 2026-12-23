@@ -30,6 +30,8 @@ type Spot = [side: Side, x: number, y: number, turn: number]
 
 interface Piece {
   id: string
+  /** Where its picture is, if not with the other stickers. */
+  src?: string
   size: number
   spot: Spot
 }
@@ -39,10 +41,10 @@ const PIECES: Piece[] = [
   { id: 'star', size: 0.68, spot: ['front', -0.98, 1.2, 0.2] },
   { id: 'tiger-small', size: 0.62, spot: ['front', 0.86, -1.18, -0.12] },
   { id: 'worm-03', size: 0.72, spot: ['front', -0.66, -1.24, 0.12] },
-  { id: 'tomato', size: 0.6, spot: ['wall', 1.62, 0.92, -0.18] },
+  { id: 'bird-label', src: '/labels/bird.webp', size: 0.78, spot: ['wall', 1.62, 0.92, -0.18] },
   { id: 'shark', size: 0.72, spot: ['wall', 1.66, -0.35, 0.14] },
-  { id: 'gorilla-red', size: 0.62, spot: ['back', 0.62, -0.92, 0.16] },
-  { id: 'pink-cat', size: 0.66, spot: ['back', -0.62, 0.95, -0.12] },
+  { id: 'lion-label', src: '/labels/lion.webp', size: 0.74, spot: ['back', 0.62, -0.92, 0.16] },
+  { id: 'parrot-label', src: '/labels/parrot.webp', size: 0.74, spot: ['back', -0.62, 0.95, -0.12] },
 ]
 
 const isSpot = (v: unknown): v is Spot =>
@@ -182,7 +184,7 @@ export async function createPhotoCard(
   const saved = restore()
   const pieces = await Promise.all(
     PIECES.map(async (piece) => {
-      const art = await cutout(stage, `/likes/stickers/${piece.id}.webp`, piece.size, { depth: 0.075, border: 0.032 })
+      const art = await cutout(stage, piece.src ?? `/likes/stickers/${piece.id}.webp`, piece.size, { depth: 0.075, border: 0.032 })
       const holder = new Group()
       holder.add(art)
       const unit = { ...piece, holder, art, at: saved[piece.id] ?? piece.spot, lift: new Spring(0, 210, 17), wobble: new Spring(0, 150, 9) }

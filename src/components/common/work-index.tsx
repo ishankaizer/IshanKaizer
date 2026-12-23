@@ -24,7 +24,8 @@ export function WorkIndex({ projects }: { projects: Project[] }) {
       className="work scroll-mt-16"
       style={{ '--work-bg': project.toy?.ground, '--work-ink': project.toy?.ink } as React.CSSProperties}
     >
-      <Container className="work__body grid gap-x-10 pb-16 pt-16 sm:pt-20 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-[auto_1fr] lg:pb-10 lg:pt-14">
+      <span aria-hidden className="sheet-foot" />
+      <Container className="work__body grid gap-x-10 pb-28 pt-24 sm:pt-28 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-[auto_1fr] lg:pb-24 lg:pt-24">
         <div>
           <h2 className="display text-[clamp(2.5rem,6vw,5rem)] lg:text-[clamp(1.6rem,2.4vw,2.25rem)]">My work</h2>
           <p className="mt-3 max-w-md text-lg">Drag to look around, tap to see what it does.</p>
