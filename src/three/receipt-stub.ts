@@ -1,3 +1,4 @@
+import { sound } from '@/lib/sound'
 import {
   BufferAttribute,
   BufferGeometry,
@@ -304,6 +305,7 @@ export async function createStub(canvas: HTMLCanvasElement, { print, target }: O
     if (worst >= 0 && (hand || script)) {
       held[worst] = 0
       hanging--
+      if (hanging % 10 === 0) sound('tear')
     }
   }
 

@@ -134,7 +134,12 @@ The active row's letters widen along the font's width axis while the section
 crossfades to the project's colour. Hover or focus previews a project, click
 opens it, and the arrows step through.
 
-### Record shelf (`sections/music.tsx`)
+### Record player and shelf (`sections/music.tsx`)
+
+Tapping a sleeve drops that record on the player, and the sound starts when the
+needle lands. Every step has a timeout, so the music never waits on an animation.
+Dragging the record scratches it.
+
 
 Drag or flick with momentum, endless in both directions. Only the records near
 the viewport are mounted. A drag never counts as a click.
@@ -148,7 +153,8 @@ all and sleeps when nothing moves. On touch the board scrolls the page until
 
 ### Route mask (`components/common/route-mask.tsx`)
 
-The project-open transition. Eight vertical bars scale up to cover the screen,
+The transition between project pages. Opening a project from the homepage
+carries its object across instead, see [3d.md](./3d.md#the-bench). Eight vertical bars scale up to cover the screen,
 the route swaps underneath while covered, then the bars scale away, staggered.
 
 - Every phase change is driven by a hard `setTimeout`, never by `animationend`,

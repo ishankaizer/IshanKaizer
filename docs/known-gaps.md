@@ -8,6 +8,10 @@ Real, low-risk, and safe to pick up when touching the surrounding code.
 - Social scrapers get the homepage card for project links, because the site is
   client rendered (D14). Per-project cards would need prerendering.
 
+## Unverified
+
+- The 3D has only been run in software rendering, never on a real phone or GPU.
+
 ## Environment notes
 
 - The dev launch config lives at `../.claude/launch.json`, **outside this

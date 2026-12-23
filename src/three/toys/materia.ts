@@ -1,5 +1,6 @@
-import { Group, type Mesh } from 'three'
-import { paint, plastic, seeded, slab } from '../make'
+import { BoxGeometry, ExtrudeGeometry, Group, type Mesh, Path, Shape, SphereGeometry } from 'three'
+import { mesh, paint, plastic, seeded, slab } from '../make'
+import { FLOOR, block, drum, stand } from '../set'
 import { fitUv } from '../make'
 import { Spring } from '@/lib/spring'
 import { phone } from './phone'
@@ -60,7 +61,7 @@ const tiles = (base: string, glaze: string, seed: number) =>
   })
 
 /** Tap to deal the samples round: marble, travertine, zellige, sage, clay. */
-export const materia: BuildToy = (stage) => {
+export const materia: BuildToy = (stage, tone) => {
   const object = new Group()
   const { group } = phone(stage.texture('/3d/materia-search.webp'), 0xb9694a)
   group.position.set(-0.52, 0.05, 0.28)
@@ -91,13 +92,50 @@ export const materia: BuildToy = (stage) => {
     m.position.set(0.12 + Math.sin(-a) * -0.95 + back * 0.17, -0.42 + Math.cos(a) * 0.72 - back * 0.13, 0.12 - back * 0.11 + hop)
     m.rotation.set(-0.05, -0.1, -0.5 + a * 0.9 - 0.12)
   }
+  object.scale.setScalar(0.94)
+  object.position.set(-0.42, FLOOR + 1.12, 0.5)
+
+  // A corner of a room that wears whichever sample is on top.
+  const set = new Group()
+  const wear: { m: Mesh; offset: number }[] = []
+  const worn = (m: Mesh, offset: number) => {
+    wear.push({ m, offset })
+    return m
+  }
+  const wall = new Shape()
+  wall.moveTo(-1.05, 0)
+  wall.lineTo(1.05, 0)
+  wall.lineTo(1.05, 2.75)
+  wall.lineTo(-1.05, 2.75)
+  const way = new Path()
+  way.moveTo(-0.5, 0.0)
+  way.lineTo(-0.5, 1.55)
+  way.absarc(0, 1.55, 0.5, Math.PI, 0, true)
+  way.lineTo(0.5, 0.0)
+  wall.holes.push(way)
+  const arch = new ExtrudeGeometry(wall, { depth: 0.3, bevelEnabled: false, curveSegments: 40 })
+  set.add(stand(0.55, -2.0, -0.12, mesh(arch, tone(0.08))))
+  set.add(stand(0.6, -1.5, -0.12, block(1.5, 0.12, 0.4, tone(0.16)), block(1.2, 0.24, 0.3, tone(0.16))))
+  const seat = new Group()
+  seat.add(worn(mesh(new BoxGeometry(1.2, 0.36, 0.95), finishes[0], 0, 0.42, 0), 0))
+  seat.add(worn(mesh(new BoxGeometry(1.2, 0.72, 0.26), finishes[0], 0, 0.86, -0.42), 0))
+  for (const x of [-0.7, 0.7]) seat.add(worn(mesh(new BoxGeometry(0.2, 0.72, 1.1), finishes[2], x, 0.48, -0.04), 2))
+  for (const x of [-0.66, 0.66]) for (const z of [-0.45, 0.4]) seat.add(drum(0.04, 0.13, tone(-0.5)).translateX(x).translateZ(z))
+  set.add(stand(1.72, -0.55, -0.6, seat))
+  set.add(stand(1.28, 0.9, 0, worn(drum(0.36, 0.5, finishes[1]), 1), worn(mesh(new SphereGeometry(0.25, 40, 28), finishes[4], 0, 0.75, 0), 4)))
+  let top = 0
+  const dress = () => wear.forEach(({ m, offset }) => (m.material = finishes[(top + offset) % finishes.length]))
   const pose = () => samples.forEach(({ m, at, hop }) => place(m, at.value, hop.value))
   pose()
 
   return {
     object,
-    rest: [0.08, -0.32],
+    set,
+    sound: 'stone',
+    rest: [0.3, -0.26],
     tap() {
+      top += finishes.length - 1
+      dress()
       samples.forEach((s, i) => {
         s.at.target += 1
         if (stage.still) s.at.set(s.at.target)

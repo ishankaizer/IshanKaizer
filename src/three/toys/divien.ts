@@ -10,6 +10,7 @@ import {
   type Mesh,
 } from 'three'
 import { mesh, plastic, seeded } from '../make'
+import { FLOOR, ball, stand } from '../set'
 import { ramp } from '@/lib/spring'
 import type { BuildToy } from './types'
 
@@ -31,7 +32,7 @@ function fish(color: number) {
 }
 
 /** Tap to feed it a new idea: the coral regrows from the seabed up. */
-export const divien: BuildToy = (stage) => {
+export const divien: BuildToy = (stage, tone) => {
   const object = new Group()
   const rnd = seeded(41)
   const parts: { m: { scale: Vector3 }; at: number }[] = []
@@ -95,8 +96,43 @@ export const divien: BuildToy = (stage) => {
     object.add(f)
     return { f, r: 0.92 + (i % 3) * 0.12, y: 0.5 - i * 0.24, a: i * 1.3, v: 0.5 + (i % 2) * 0.16 }
   })
-  object.position.y = -0.1
   object.scale.setScalar(0.94)
+  object.position.y = FLOOR + 1.13
+
+  // The rest of the seabed, in the water's own blue.
+  const set = new Group()
+  for (const [px, pz, r, k] of [[-1.7, -0.9, 0.62, -0.12], [-2.25, -0.3, 0.4, 0.06], [1.75, -1.2, 0.8, -0.16], [2.35, -0.35, 0.42, 0.08], [1.5, 0.95, 0.24, 0.12], [-1.35, 1.0, 0.2, 0.1], [0.3, -2.1, 0.95, -0.2]]) {
+    const g = new IcosahedronGeometry(r, 0)
+    g.scale(1.15, 0.72, 1)
+    const rock = tone(k).clone()
+    rock.flatShading = true
+    set.add(stand(px, pz, px * 3, mesh(g, rock, 0, r * 0.45, 0)))
+  }
+  const weed = [[-2.0, -1.6, 9], [-1.45, -1.75, 7], [2.2, -1.9, 10], [1.25, -1.9, 7], [-1.95, 0.55, 5], [2.0, 0.45, 5]].map(([px, pz, n], i) => {
+    const leaves: Mesh[] = []
+    const stem = stand(px, pz, i)
+    const stalk = new CylinderGeometry(0.012, 0.026, n * 0.17 + 0.1, 8)
+    stem.add(mesh(stalk, tone(0.1), 0, (n * 0.17 + 0.1) / 2, 0))
+    for (let k = 0; k < n; k++) {
+      const side = k % 2 ? 1 : -1
+      const blade = new SphereGeometry(0.2 - k * 0.009, 14, 10)
+      blade.scale(1, 0.36, 0.14)
+      blade.translate(0.15, 0, 0)
+      const leaf = mesh(blade, tone(i % 2 ? 0.14 : 0.26), 0, 0.12 + k * 0.17, 0)
+      leaf.rotation.z = side > 0 ? 0.7 : Math.PI - 0.7
+      stem.add(leaf)
+      leaves.push(leaf)
+    }
+    set.add(stem)
+    return leaves
+  })
+  const air = plastic(0xffffff, { transparent: true, opacity: 0.5, roughness: 0.05, clearcoat: 1 })
+  const bubbles = Array.from({ length: 14 }, (_, i) => {
+    const b = ball(0.03 + rnd() * 0.05, air)
+    b.castShadow = false
+    object.add(b)
+    return { b, x: (rnd() - 0.5) * 2.6, z: (rnd() - 0.5) * 1.8, at: i / 14, v: 0.16 + rnd() * 0.12 }
+  })
 
   let growth = 1.4
   let swim = 0
@@ -111,24 +147,41 @@ export const divien: BuildToy = (stage) => {
       f.rotation.y = -angle - Math.PI / 2
     }
   }
+  const flow = () => {
+    weed.forEach((leaves, w) =>
+      leaves.forEach((leaf, k) => {
+        leaf.position.x = Math.sin(swim * 1.6 + w + k * 0.5) * 0.008 * k
+        leaf.rotation.x = Math.sin(swim * 1.3 + k * 0.6 + w) * 0.25
+      }),
+    )
+    for (const { b, x: bx, z: bz, at, v } of bubbles) {
+      const t = (at + swim * v) % 1
+      b.position.set(bx + Math.sin(swim * 2 + at * 20) * 0.05, -1.1 + t * 2.9, bz)
+      b.scale.setScalar(Math.max(0.001, ramp(t, 0, 0.1) * (1 - ramp(t, 0.88, 1))))
+    }
+  }
   pose()
+  flow()
 
   let energy = 0
   return {
     object,
-    rest: [0.14, -0.3],
+    set,
+    sound: 'bubbles',
+    rest: [0.24, -0.3],
     tap() {
       if (stage.still) return
       growth = 0
       energy = 2.6
     },
-    tick(dt) {
+    tick(dt, life) {
       const growing = growth < 1.4
       if (growing) growth = Math.min(1.4, growth + dt * 0.95)
       energy *= Math.exp(-0.55 * dt)
       if (energy < 0.05) energy = 0
-      swim += energy * dt
+      swim += Math.max(energy, life * 0.75) * dt
       pose()
+      flow()
       return growing || energy > 0
     },
   }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { idle } from '@/lib/idle'
+import { enqueue } from './bench'
 
 interface Disposable {
   dispose: () => void
@@ -7,9 +7,6 @@ interface Disposable {
 
 /** What a scene factory gets: its canvas, and a way to say the GPU gave up. */
 export type StageFactory<T> = (canvas: HTMLCanvasElement, onLost: () => void) => Promise<T>
-
-/** Scenes are built one at a time, in quiet moments, so they never pile up. */
-let queue: Promise<unknown> = Promise.resolve()
 
 /**
  * Runs a three.js scene on a canvas, loading the library only as the canvas
@@ -37,9 +34,7 @@ export function useStage<T extends Disposable>(create: StageFactory<T>) {
       ([entry]) => {
         if (!entry.isIntersecting) return
         io.disconnect()
-        queue = queue
-          .then(idle)
-          .then(() => (gone ? undefined : factory.current(el, fail)))
+        enqueue(() => (gone ? undefined : factory.current(el, fail)))
           .then((result) => {
             if (!result) return
             if (gone) return result.dispose()

@@ -1,32 +1,53 @@
 import { Group } from 'three'
-import { Spring } from '@/lib/spring'
+import { projects } from '@/data/projects'
+import { sound } from '@/lib/sound'
 import { idle } from '@/lib/idle'
-import { Stage } from './stage'
+import { Spring, clamp } from '@/lib/spring'
+import { FLOOR, raise, tones } from './set'
+import { type Box, Stage } from './stage'
 import { toys } from './toys'
 import type { Toy } from './toys/types'
 
 export interface WorkStage {
   show: (slug: string) => void
   tap: () => void
-  turn: (yaw: number) => void
+  /** Puts the canvas in another part of the page, sliding over from `from` if given. */
+  moveTo: (focus: HTMLElement, from?: Box) => void
+  where: () => Box
   dispose: () => void
 }
 
-const FLOOR = -1.4
-const AWAY = 7.6
+const AWAY = 9.1
+/** Seconds the set stays busy after somebody last did something. */
+const BUSY = 14
 
-/** The bench in the work section: one project's object at a time. */
+/** The bench: one project's object and its set at a time. */
 export async function createWorkStage(
   canvas: HTMLCanvasElement,
+  focus: HTMLElement,
   first: string,
-  { onLost, onTap }: { onLost: () => void; onTap?: () => void },
+  { onLost }: { onLost: () => void },
 ): Promise<WorkStage> {
-  const stage = new Stage(canvas, { fov: 24, distance: AWAY, surface: 'floor', surfaceAt: FLOOR, shadow: 0.34, pitchRange: 0.6 })
+  const stage = new Stage(canvas, {
+    fov: 24,
+    distance: AWAY,
+    surface: 'floor',
+    surfaceAt: FLOOR,
+    shadow: 0.3,
+    pitchRange: 0.45,
+    orbit: true,
+    aimAt: -0.5,
+    reach: 4.6,
+    lean: 0.05,
+  })
   stage.onLost = onLost
+  stage.moved(focus)
   const holder = new Group()
   stage.pivot.add(holder)
   const built = new Map<string, Promise<Toy>>()
   const enter = new Spring(1, 95, 13)
+  let grown = 1
+  let awake = BUSY
   let current: Toy | undefined
   let wanted = ''
   let swapping: Toy | undefined
@@ -34,9 +55,11 @@ export async function createWorkStage(
   const build = (slug: string) => {
     let toy = built.get(slug)
     if (!toy) {
+      const ground = projects.find((p) => p.slug === slug)?.toy?.ground ?? '#dddddd'
       // Ready to draw before it is asked for, so swapping never stutters.
-      toy = Promise.resolve(toys[slug](stage)).then(async (t) => {
+      toy = Promise.resolve(toys[slug](stage, tones(ground))).then(async (t) => {
         await stage.warm(t.object)
+        if (t.set) await stage.warm(t.set)
         return t
       })
       built.set(slug, toy)
@@ -45,10 +68,34 @@ export async function createWorkStage(
   }
 
   const mount = (toy: Toy) => {
-    if (current) holder.remove(current.object)
+    holder.clear()
     current = toy
     holder.add(toy.object)
+    if (toy.set) holder.add(toy.set)
+    toy.tick(0, 0)
     stage.face(...toy.rest)
+  }
+  const wake = () => {
+    awake = BUSY
+    stage.invalidate()
+  }
+
+  // With a mouse, names are swept over quickly, so once the section is on
+  // screen, get every object ready.
+  let gone = false
+  let started = false
+  const ahead = async () => {
+    for (const slug of Object.keys(toys)) {
+      await idle()
+      if (gone) return
+      await build(slug)
+    }
+  }
+
+  const press = () => {
+    if (current?.sound) sound(current.sound)
+    current?.tap()
+    wake()
   }
 
   stage.handlers = {
@@ -58,21 +105,40 @@ export async function createWorkStage(
       if (swapping && enter.value < 0.12) {
         mount(swapping)
         swapping = undefined
-        if (!stage.still) stage.yaw.value = stage.yaw.target - 1.5
+        grown = 0
+        if (!stage.still) stage.yaw.value = stage.yaw.target - 1.1
         enter.target = 1
       }
       const k = Math.max(0.001, enter.value)
-      holder.scale.setScalar(k)
-      const busy = current?.tick(dt) ?? false
-      return moving || busy || Boolean(swapping)
+      if (current) {
+        current.object.userData.scale ??= current.object.scale.x
+        current.object.scale.setScalar(current.object.userData.scale * k)
+        current.object.userData.y ??= current.object.position.y
+        // Shrinks towards the floor rather than into mid air.
+        current.object.position.y = FLOOR + (current.object.userData.y - FLOOR) * k
+      }
+      if (!swapping && grown < 1) grown = Math.min(1, grown + dt / 1.15)
+      if (current?.set && (grown < 1 || moving || swapping)) raise(current.set, swapping ? Math.min(grown, k * 0.6) : grown)
+      awake = Math.max(0, awake - dt)
+      const life = stage.still || stage.strained ? 0 : clamp(awake / 2, 0, 1)
+      const busy = current?.tick(dt, life) ?? false
+      return moving || busy || life > 0 || grown < 1 || Boolean(swapping)
     },
-    tap: () => {
-      current?.tap()
-      onTap?.()
+    tap: () => press(),
+    seen: () => {
+      awake = BUSY
+      if (!started && window.matchMedia('(pointer: fine)').matches) {
+        started = true
+        void ahead()
+      }
     },
-    // Keep the whole object in frame when the canvas is narrow.
+    hover: () => {
+      awake = BUSY
+      return false
+    },
+    // Keep the whole object in frame when the space for it is narrow.
     resize: (w, h) => {
-      stage.camera.position.z = AWAY * Math.max(1, 1.12 / (w / h))
+      stage.distance = AWAY * Math.max(1, 1.12 / (w / h))
     },
   }
 
@@ -84,37 +150,35 @@ export async function createWorkStage(
     if (!current || stage.still) {
       mount(toy)
       enter.set(1)
+      grown = stage.still ? 1 : 0
+      if (toy.set) raise(toy.set, grown)
     } else if (toy !== current || swapping) {
       swapping = toy
       enter.target = 0
     }
-    stage.invalidate()
+    wake()
   }
 
   await show(first)
   await stage.ready()
 
-  // With a mouse, names are swept over quickly: have every object waiting.
-  let gone = false
-  const ahead = async () => {
-    for (const slug of Object.keys(toys)) {
-      await idle()
-      if (gone) return
-      await build(slug)
-    }
-  }
-  if (window.matchMedia('(pointer: fine)').matches) void ahead()
 
   return {
     show: (slug) => void show(slug),
-    tap: () => {
-      current?.tap()
-      stage.invalidate()
+    tap: press,
+    moveTo: (next, from) => {
+      stage.moved(next)
+      if (from) stage.settleFrom(from)
+      wake()
     },
-    turn: (yaw) => stage.nudge(0, yaw),
+    where: () => stage.onScreen(),
     dispose: () => {
       gone = true
-      for (const toy of built.values()) void toy.then((t) => t !== current && holder.add(t.object))
+      for (const toy of built.values())
+        void toy.then((t) => {
+          holder.add(t.object)
+          if (t.set) holder.add(t.set)
+        })
       queueMicrotask(() => stage.dispose())
     },
   }

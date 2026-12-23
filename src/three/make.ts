@@ -17,6 +17,7 @@ import {
   Vector2,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Stage } from './stage'
 
 /** Small builders shared by every scene. */
@@ -332,6 +333,36 @@ export async function cutout(
   const m = mesh(geometry, face)
   stage.invalidate()
   return m
+}
+
+/**
+ * Melts everything in a group that will never move on its own into one mesh
+ * per material, so a set full of small parts costs a handful of draws.
+ */
+export function fuse<T extends Object3D>(group: T): T {
+  group.updateMatrixWorld(true)
+  const home = group.matrixWorld.clone().invert()
+  const parts = new Map<Material, { shapes: BufferGeometry[]; cast: boolean }>()
+  const used: Mesh[] = []
+  group.traverse((node) => {
+    const m = node as Mesh
+    if (!m.isMesh || Array.isArray(m.material)) return
+    const shape = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()
+    for (const name of Object.keys(shape.attributes)) if (!['position', 'normal', 'uv'].includes(name)) shape.deleteAttribute(name)
+    shape.applyMatrix4(home.clone().multiply(m.matrixWorld))
+    const entry = parts.get(m.material) ?? { shapes: [], cast: false }
+    entry.shapes.push(shape)
+    entry.cast ||= m.castShadow
+    parts.set(m.material, entry)
+    used.push(m)
+  })
+  for (const m of used) m.removeFromParent()
+  for (const [material, { shapes, cast }] of parts) {
+    const whole = mesh(mergeGeometries(shapes)!, material)
+    whole.castShadow = cast
+    group.add(whole)
+  }
+  return group
 }
 
 export function setPose(o: Object3D, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) {

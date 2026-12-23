@@ -1,6 +1,7 @@
 import { Group, type Mesh, MeshPhysicalMaterial } from 'three'
 import { box, cutout, mesh, plastic } from '../make'
-import { PlaneGeometry } from 'three'
+import { BoxGeometry, PlaneGeometry } from 'three'
+import { FLOOR, stand } from '../set'
 import { Spring } from '@/lib/spring'
 import type { BuildToy } from './types'
 
@@ -33,8 +34,31 @@ export const palkiaBox: BuildToy = async (stage) => {
   top.rotation.x = -Math.PI / 2
   lid.add(top, box(S - 0.004, 0.022, S - 0.004, 0.004, card, 0, 0, h))
   crate.add(lid)
-  object.position.y = -0.3
-  object.scale.setScalar(0.9)
+  object.scale.setScalar(0.94)
+  object.position.set(0, FLOOR + 0.77, 0.35)
+
+  // The rest of the delivery, still sealed.
+  const set = new Group()
+  const cover = print('top')
+  const sealed = (size: number) => mesh(new BoxGeometry(size, size, size), [side, side, cover, card, front, front], 0, size / 2, 0)
+  const pile: [number, number, number, number, number?][] = [
+    [-1.72, -0.9, 0.35, 0.98, 0.98],
+    [1.7, -1.0, -0.3, 1.1, 0.86],
+    [-0.5, -1.75, 0.1, 1.05, 1.05],
+    [0.75, -1.95, -0.2, 0.9],
+    [2.05, 0.5, 0.5, 0.56],
+    [-1.85, 0.62, -0.4, 0.62],
+  ]
+  for (const [x, z, turn, size, more] of pile) {
+    const stack = stand(x, z, turn, sealed(size))
+    if (more) {
+      const upper = sealed(more * 0.92)
+      upper.position.y = size + (more * 0.92) / 2
+      upper.rotation.y = 0.35 - turn
+      stack.add(upper)
+    }
+    set.add(stack)
+  }
 
   const prizes: (Mesh | undefined)[] = []
   const load = async (i: number) => {
@@ -65,7 +89,9 @@ export const palkiaBox: BuildToy = async (stage) => {
 
   return {
     object,
-    rest: [0.34, 0.5],
+    set,
+    sound: 'box',
+    rest: [0.36, 0.42],
     tap() {
       const open = hinge.target < 0.5
       squash.velocity = stage.still ? 0 : -1.7

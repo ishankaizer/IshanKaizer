@@ -1,3 +1,4 @@
+import { sound } from '@/lib/sound'
 import {
   BoxGeometry,
   ExtrudeGeometry,
@@ -236,6 +237,7 @@ export async function createPhotoCard(
       stage.scene.attach(held.holder)
       ray.ray.intersectPlane(plane, goal)
       held.lift.target = 1
+      sound('peel')
       if (!stage.still) held.wobble.velocity = 3
       return true
     },
@@ -247,6 +249,7 @@ export async function createPhotoCard(
       if (!unit) return
       held = undefined
       unit.lift.target = 0
+      sound('pop')
       if (!stage.still) unit.wobble.velocity = -4
       const from = stage.camera.position
       const ray = stage.rayTo(goal)
@@ -273,7 +276,9 @@ export async function createPhotoCard(
     },
     // Tapping a sticker without dragging it should not flip the card.
     tap: (ray) => {
-      if (!pick(ray)) stage.yaw.target += Math.PI
+      if (pick(ray)) return
+      sound('paper')
+      stage.yaw.target += Math.PI
     },
     tick: (dt) => {
       let moving = false

@@ -4,6 +4,7 @@ import { Menu, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Container } from '@/components/common/container'
 import { Wordmark } from '@/components/common/wordmark'
+import { SoundToggle } from './sound-toggle'
 import { ThemeToggle } from './theme-toggle'
 import { site } from '@/data/site'
 import { cn } from '@/lib/utils'
@@ -61,6 +62,7 @@ export function Nav() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
+          <SoundToggle />
           <ThemeToggle />
           <Button asChild variant="outline" size="sm">
             <a href={site.resumeUrl} target="_blank" rel="noopener noreferrer">
@@ -69,7 +71,8 @@ export function Nav() {
           </Button>
         </div>
 
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center md:hidden">
+          <SoundToggle className="size-11" />
           <ThemeToggle className="size-11" />
           <button
             type="button"

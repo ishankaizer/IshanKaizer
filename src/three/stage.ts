@@ -22,7 +22,7 @@ import {
 } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { prefersStill } from '@/lib/motion'
-import { Spring, clamp } from '@/lib/spring'
+import { Spring, clamp, lerp, ramp } from '@/lib/spring'
 
 export interface StageOptions {
   fov?: number
@@ -40,6 +40,19 @@ export interface StageOptions {
   lean?: number
   /** Settle on the nearest multiple of this yaw after a drag (a card has two sides). */
   snap?: number
+  /** Dragging moves the camera around a set standing on the floor, instead of tipping the object. */
+  orbit?: boolean
+  /** Height the camera looks at. */
+  aimAt?: number
+  /** Half the width of the floor that shadows are worked out for. */
+  reach?: number
+}
+
+export interface Box {
+  x: number
+  y: number
+  w: number
+  h: number
 }
 
 export interface StageHandlers {
@@ -52,6 +65,8 @@ export interface StageHandlers {
   /** Return true when the pointer is over something that can be picked up. */
   hover?: (ray: Raycaster) => boolean
   resize?: (width: number, height: number) => void
+  /** The canvas has just scrolled into view. */
+  seen?: () => void
 }
 
 /**
@@ -81,6 +96,16 @@ export class Stage {
   private leanX = new Spring(0, 40, 12)
   private leanY = new Spring(0, 40, 12)
 
+  /** The part of the canvas the object is framed in. The whole canvas when unset. */
+  focus?: HTMLElement
+  /** How far the camera stands from what it looks at. */
+  distance: number
+  /** True once this machine has shown it cannot keep up. */
+  strained = false
+  private orbit: boolean
+  private aimAt: number
+  private frameFrom: Box | null = null
+  private glide = 1
   private canvas: HTMLCanvasElement
   private ray = new Raycaster()
   private point = new Vector2()
@@ -94,14 +119,18 @@ export class Stage {
   private held: { id: number; x: number; y: number; moved: number; at: number; taken: boolean } | null = null
   private cleanups: (() => void)[] = []
   private pending: Promise<unknown>[] = []
+  private sizes = new ResizeObserver(() => this.resize())
 
   constructor(canvas: HTMLCanvasElement, options: StageOptions) {
-    const { fov = 26, distance = 7, surface, surfaceAt, shadow = 0.28, rest = [0, 0], pitchRange = 0.7, lean = 0.06, snap = 0 } = options
+    const { fov = 26, distance = 7, surface, surfaceAt, shadow = 0.28, rest = [0, 0], pitchRange = 0.7, lean = 0.06, snap = 0, orbit = false, aimAt = 0, reach = 3.4 } = options
     this.canvas = canvas
     this.rest = rest
     this.pitchRange = pitchRange
     this.lean = this.still ? 0 : lean
     this.snap = snap
+    this.orbit = orbit
+    this.aimAt = aimAt
+    this.distance = distance
     this.pitch = new Spring(rest[0], 70, 15)
     this.yaw = new Spring(rest[1], 70, 15)
 
@@ -138,14 +167,16 @@ export class Stage {
     if (surface === 'floor') key.position.set(-0.9, 6.2, 2.9)
     else key.position.set(-2.4, 3.6, 6)
     key.castShadow = true
-    key.shadow.mapSize.set(1024, 1024)
-    key.shadow.radius = 9
+    // Phones have several of these on one page and little memory to spare.
+    const small = window.matchMedia('(pointer: coarse)').matches
+    key.shadow.mapSize.setScalar((reach > 4 ? 2048 : 1024) / (small ? 2 : 1))
+    key.shadow.radius = small ? 5 : 9
     key.shadow.blurSamples = 16
     key.shadow.bias = -0.0004
     key.shadow.normalBias = 0.02
     const cam = key.shadow.camera
-    cam.left = cam.bottom = -3.4
-    cam.right = cam.top = 3.4
+    cam.left = cam.bottom = -reach
+    cam.right = cam.top = reach
     cam.near = 0.5
     cam.far = 16
     this.scene.add(key, new HemisphereLight(0xffffff, 0x77737f, 0.25), this.pivot)
@@ -205,6 +236,7 @@ export class Stage {
     if (this.dead) return
     this.resize()
     this.apply()
+    this.camera.updateMatrixWorld()
     this.renderer.render(this.scene, this.camera)
   }
 
@@ -238,6 +270,13 @@ export class Stage {
   }
 
   private apply() {
+    if (this.orbit) {
+      const pitch = clamp(this.pitch.value + this.leanX.value, 0.03, 1.35)
+      this.pivot.rotation.set(0, this.yaw.value + this.leanY.value, 0)
+      this.camera.position.set(0, this.aimAt + Math.sin(pitch) * this.distance, Math.cos(pitch) * this.distance)
+      this.camera.lookAt(0, this.aimAt, 0)
+      return
+    }
     this.pivot.rotation.set(this.pitch.value + this.leanX.value, this.yaw.value + this.leanY.value, 0)
   }
 
@@ -257,6 +296,11 @@ export class Stage {
     }
     for (const s of [this.yaw, this.pitch, this.leanX, this.leanY]) if (s.step(dt)) moving = true
     if (this.handlers.tick?.(dt)) moving = true
+    if (this.glide < 1) {
+      this.glide = Math.min(1, this.glide + dt / 0.85)
+      this.frameView()
+      moving = true
+    }
 
     this.apply()
     this.renderer.render(this.scene, this.camera)
@@ -265,6 +309,7 @@ export class Stage {
     this.slow = elapsed > 26 && elapsed < 200 ? this.slow + 1 : Math.max(0, this.slow - 0.5)
     if (this.slow > 24 && this.dpr > 1) {
       this.dpr = Math.max(1, this.dpr - 0.5)
+      this.strained = true
       this.slow = 0
       this.resize()
     }
@@ -277,12 +322,56 @@ export class Stage {
     const h = this.canvas.clientHeight
     if (!w || !h) return
     // Past this many pixels, more sharpness is not worth the heat.
-    this.renderer.setPixelRatio(Math.min(this.dpr, Math.sqrt(2.4e6 / (w * h))))
+    this.renderer.setPixelRatio(Math.min(this.dpr, Math.sqrt((this.focus ? 3.4e6 : 2.4e6) / (w * h))))
     this.renderer.setSize(w, h, false)
-    this.camera.aspect = w / h
-    this.handlers.resize?.(w, h)
-    this.camera.updateProjectionMatrix()
+    this.frameView()
     this.invalidate()
+  }
+
+  /** Where the focus box sits inside the canvas, in pixels. */
+  private box(): Box {
+    const c = this.canvas.getBoundingClientRect()
+    if (!this.focus) return { x: 0, y: 0, w: this.canvas.clientWidth, h: this.canvas.clientHeight }
+    const f = this.focus.getBoundingClientRect()
+    return { x: f.left - c.left, y: f.top - c.top, w: f.width, h: f.height }
+  }
+
+  private frameView() {
+    const to = this.box()
+    if (!to.w || !to.h) return
+    const from = this.frameFrom
+    const k = from ? ramp(this.glide, 0, 1) : 1
+    const at = from ? { x: lerp(from.x, to.x, k), y: lerp(from.y, to.y, k), w: lerp(from.w, to.w, k), h: lerp(from.h, to.h, k) } : to
+    this.camera.aspect = at.w / at.h
+    this.handlers.resize?.(at.w, at.h)
+    if (this.focus) this.camera.setViewOffset(at.w, at.h, -at.x, -at.y, this.canvas.clientWidth, this.canvas.clientHeight)
+    else this.camera.updateProjectionMatrix()
+    if (k === 1) this.frameFrom = null
+  }
+
+  /** The focus box in viewport pixels, for handing over to `settleFrom`. */
+  onScreen(): Box {
+    const c = this.canvas.getBoundingClientRect()
+    const b = this.box()
+    return { ...b, x: b.x + c.left, y: b.y + c.top }
+  }
+
+  /** Slides the framing from where it was on the last page to where it belongs on this one. */
+  settleFrom(old: Box) {
+    if (this.still) return
+    const c = this.canvas.getBoundingClientRect()
+    this.frameFrom = { ...old, x: old.x - c.left, y: old.y - c.top }
+    this.glide = 0
+    this.frameView()
+    this.invalidate()
+  }
+
+  /** Call after the canvas or its focus box has moved to another place in the page. */
+  moved(focus: HTMLElement) {
+    if (this.focus) this.sizes.unobserve(this.focus)
+    this.focus = focus
+    this.sizes.observe(focus)
+    this.resize()
   }
 
   private aim(e: PointerEvent) {
@@ -379,18 +468,20 @@ export class Stage {
     c.addEventListener('webglcontextlost', lost)
     this.cleanups.push(() => c.removeEventListener('webglcontextlost', lost))
 
-    const ro = new ResizeObserver(this.resize)
-    ro.observe(c)
+    this.sizes.observe(c)
     const io = new IntersectionObserver(([entry]) => {
       this.visible = entry.isIntersecting
-      if (this.visible) this.invalidate()
+      if (this.visible) {
+        this.handlers.seen?.()
+        this.invalidate()
+      }
       else if (this.frame) {
         cancelAnimationFrame(this.frame)
         this.frame = 0
       }
     })
     io.observe(c)
-    this.cleanups.push(() => ro.disconnect(), () => io.disconnect())
+    this.cleanups.push(() => this.sizes.disconnect(), () => io.disconnect())
   }
 
   dispose() {

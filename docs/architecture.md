@@ -65,7 +65,7 @@ All content is static TypeScript in `src/data`. There is no CMS, no fetching.
 | `case-studies/*.ts` | long-form study bodies, one file per project, exported via `index.ts` |
 | `experience.ts` | roles |
 | `about.ts` | the About statement, plus philosophies, hobbies, tools used by other sections |
-| `music.ts` | the record shelf |
+| `music.ts` | the records |
 
 ### How a project is composed
 

@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { AlbumCover } from '@/components/common/album-cover'
+import { NowPlaying, RecordPlayer } from '@/components/three/record-player'
+import { useRecordPlayer } from '@/components/three/use-record-player'
 import { Container } from '@/components/common/container'
 import { music } from '@/data/music'
 
 const DRIFT = 34 // px a second when nobody is touching it
 
-const listen = (title: string, artist: string) =>
-  `https://open.spotify.com/search/${encodeURIComponent(`${title} ${artist.split(',')[0]}`)}`
-
 /**
  * An endless shelf of records. It drifts on its own, can be flicked with a
  * pointer, and only ever mounts the dozen or so sleeves that are on screen:
  * the shelf slides, and sleeves are recycled from one end to the other.
+ * Tapping a sleeve puts that record on the player above.
  */
 export function Music() {
+  const player = useRecordPlayer()
   const shelf = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLUListElement>(null)
   const [view, setView] = useState({ first: 0, count: 8, size: 288 })
@@ -97,7 +98,7 @@ export function Music() {
     }
     // A flick that ends on a sleeve is not a click on it.
     const click = (e: MouseEvent) => {
-      if (swallow) e.preventDefault()
+      if (swallow) e.stopPropagation()
     }
     const enter = (e: PointerEvent) => (hover = e.pointerType === 'mouse')
     const leave = () => (hover = false)
@@ -131,11 +132,15 @@ export function Music() {
   const n = music.tracks.length
   return (
     <section id="music" aria-labelledby="music-title" className="overflow-hidden bg-paper-2 py-20 sm:py-28">
-      <Container>
+      <Container className="grid items-center gap-x-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <div>
         <h2 id="music-title" className="display max-w-[17ch] text-[clamp(2.2rem,5vw,4.2rem)] text-ink">
           {music.caption}
         </h2>
-        <p className="mt-4 text-lg text-ink-soft">Flick through, tap one to hear it on Spotify.</p>
+        <p className="mt-4 text-lg text-ink-soft">Tap a record to put it on. You can scratch it too.</p>
+        <NowPlaying player={player} />
+        </div>
+        <RecordPlayer player={player} className="-mx-5 h-[min(82vw,30rem)] sm:mx-0 lg:h-[30rem]" />
       </Container>
 
       <div ref={shelf} className="mt-12 cursor-grab touch-pan-y select-none active:cursor-grabbing">
@@ -145,12 +150,12 @@ export function Music() {
             const t = music.tracks[((at % n) + n) % n]
             return (
               <li key={at} className="absolute top-0" style={{ left: at * view.size, width: view.size - 44 }}>
-                <a
-                  href={listen(t.title, t.artist)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  draggable={false}
-                  className="record block"
+                <button
+                  type="button"
+                  aria-label={`Play ${t.title} by ${t.artist}`}
+                  aria-pressed={player.track === t}
+                  onClick={() => void player.play(t)}
+                  className="record block w-full text-left"
                 >
                   <span className="relative block">
                     <span aria-hidden className="record__disc" />
@@ -158,7 +163,7 @@ export function Music() {
                   </span>
                   <span className="mt-3 block truncate font-semibold text-ink">{t.title}</span>
                   <span className="block truncate text-sm text-ink-mute">{t.artist}</span>
-                </a>
+                </button>
               </li>
             )
           })}

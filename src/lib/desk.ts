@@ -1,3 +1,4 @@
+import { sound } from '@/lib/sound'
 import { clamp } from './spring'
 
 interface Body {
@@ -127,6 +128,7 @@ export function createDesk(board: HTMLElement, isLoose: () => boolean, still: bo
     body.el.style.zIndex = String((top += 1))
     board.setPointerCapture(e.pointerId)
     board.dataset.held = 'true'
+    sound('peel')
     wake()
   }
   let px = 0
@@ -158,6 +160,7 @@ export function createDesk(board: HTMLElement, isLoose: () => boolean, still: bo
     b.vy ||= b.y < edge.up || b.y > edge.down ? 5 : 0
     held = null
     board.dataset.held = 'false'
+    sound('pop')
     wake()
   }
   const first = (e: PointerEvent) => {

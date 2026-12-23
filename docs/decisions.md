@@ -864,3 +864,25 @@ framer-motion was removed. It was 48 KB of the first load, used for dragging
 stickers. `src/lib/toss.ts` and `src/lib/desk.ts` do that now. The custom cursor
 no longer uses a blend mode, which made the browser redraw the whole page behind
 it on every move.
+
+## D45. Every project gets a set, not just an object
+
+The owner asked to take the site as far as it can go. The objects were small
+and floated on flat colour, so each now stands in a scene that shows what the
+project is for: a street with a free bay, a bedside table, a road with a pothole.
+
+- Sets are painted in shades of the project's own colour. The object keeps its
+  real colours, so it still reads first.
+- The canvas fills the section, and the same one follows you to the project page.
+- The list, arrows, action button and links stay plain HTML on top.
+
+## D46. Things do what they say
+
+Music plays, on a record player. "Tap" is a light switch wired to the site's
+theme, "Touch" is something soft to squeeze. The photo on the other card stays.
+
+## D47. Sound is off until asked for
+
+Handling sounds are synthesised in `src/lib/sound.ts` (no files) and switched on
+with the speaker in the nav. A portfolio gets opened in offices. Records are the
+exception, since pressing play is asking.

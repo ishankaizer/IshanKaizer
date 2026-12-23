@@ -1,5 +1,6 @@
-import { Vector2, Group, type Material, PlaneGeometry, DoubleSide, MeshPhysicalMaterial } from 'three'
-import { cutout, mesh, paperGrain } from '../make'
+import { CatmullRomCurve3, CylinderGeometry, TubeGeometry, Vector2, Vector3, Group, type Material, PlaneGeometry, DoubleSide, MeshPhysicalMaterial } from 'three'
+import { box, cutout, fuse, mesh, paperGrain, plastic } from '../make'
+import { FLOOR, block, drum, stand } from '../set'
 import { Spring } from '@/lib/spring'
 import type { BuildToy } from './types'
 
@@ -38,7 +39,7 @@ vec3 inkFilter(vec3 c, vec2 uv) {
 const DOTS = 25
 
 /** Tap to run the next effect: halftone, duotone, riso, glitch. */
-export const binkli: BuildToy = async (stage) => {
+export const binkli: BuildToy = async (stage, tone) => {
   const object = new Group()
   const filter = { value: 0 }
   // `cells` is dots across one whole texture, so they stay round and one size.
@@ -93,15 +94,69 @@ export const binkli: BuildToy = async (stage) => {
     }),
   )
 
+  // Pegged up to dry, with the inks it was printed from underneath.
+  object.scale.setScalar(0.88)
+  object.position.set(0, FLOOR + 1.72, 0)
+  object.rotation.x = -0.05
+  for (const x of [-0.98, 0.98]) object.add(box(0.09, 0.3, 0.1, 0.02, plastic(0xe9d3a3, { roughness: 0.8, clearcoat: 0 }), x, H / 2 + 0.02, 0.01))
+  const set = new Group()
+  const line = [[-2.35, 2.5, -0.05], [-0.86, 2.6, 0], [0.86, 2.6, 0], [2.35, 2.5, -0.05]].map(([x, y, z]) => new Vector3(x, y, z))
+  const rope = stand(0, 0, 0, mesh(new TubeGeometry(new CatmullRomCurve3(line), 40, 0.014, 8), tone(-0.6)))
+  for (const x of [-2.35, 2.35]) rope.add(drum(0.2, 0.08, tone(-0.14)).translateX(x), drum(0.045, 2.62, tone(-0.14)).translateX(x))
+  set.add(fuse(rope))
+  const inks = [0xff4f78, 0x335cc7, 0x17181d, 0xf6f1e4]
+  inks.forEach((color, i) => {
+    const wet = plastic(color, { roughness: 0.12, clearcoat: 1 })
+    const tin = stand(
+      [-1.55, -0.92, 1.62, 1.05][i],
+      [0.7, 1.12, 0.62, 1.16][i],
+      i,
+      drum(0.27, 0.32, plastic(0xd9dbe0, { metalness: 0.75, roughness: 0.3 })),
+      drum(0.235, 0.012, wet, 0.316),
+      drum(0.275, 0.13, tone(0.55), 0.09),
+    )
+    set.add(fuse(tin))
+  })
+  // A brayer, left lying where it was used, and a stack of clean stock.
+  const roller = new CylinderGeometry(0.13, 0.13, 0.62, 36)
+  roller.rotateZ(Math.PI / 2)
+  const trail = block(0.6, 0.006, 0.95, plastic(inks[0], { roughness: 0.2 }), 0.001)
+  trail.position.z = -0.4
+  set.add(
+    stand(
+      0.16,
+      1.05,
+      0.5,
+      trail,
+      mesh(roller, plastic(inks[0], { roughness: 0.15, clearcoat: 1 }), 0, 0.13, 0),
+      box(0.76, 0.03, 0.03, 0.01, plastic(0xb9bec6, { metalness: 0.8, roughness: 0.3 }), 0, 0.13, 0),
+      box(0.08, 0.08, 0.62, 0.035, tone(-0.75), 0, 0.17, 0.46),
+    ),
+  )
+  const pile = stand(-1.55, -0.9, 0.2)
+  for (let i = 0; i < 7; i++) {
+    const sheetOf = box(1.15, 0.055, 0.85, 0.008, tone(i % 3 === 1 ? 0.35 : 0.72), 0, 0.03 + i * 0.058, 0)
+    sheetOf.rotation.y = Math.sin(i * 2.4) * 0.09
+    pile.add(sheetOf)
+  }
+  set.add(fuse(pile))
+  let sway = 0
+  const swing = new Spring(0, 30, 1.6)
+
   return {
     object,
-    rest: [-0.2, -0.36],
+    set,
+    sound: 'paper',
+    rest: [0.24, -0.34],
     tap() {
       filter.value = (filter.value + 1) % 5
+      if (!stage.still) swing.velocity = 0.9
       if (!stage.still) pieces.forEach((p, i) => (p.z.velocity = 2 + i * 0.5))
     },
-    tick(dt) {
-      let moving = false
+    tick(dt, life) {
+      let moving = swing.step(dt)
+      sway += dt * life
+      object.rotation.x = -0.05 + swing.value * 0.5 + Math.sin(sway * 1.3) * 0.025
       for (const p of pieces) {
         if (p.z.step(dt)) moving = true
         p.m.position.z = 0.05 + Math.abs(p.z.value)

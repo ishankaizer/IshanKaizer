@@ -11,15 +11,17 @@ import {
   TorusGeometry,
   Vector3,
 } from 'three'
-import { box, mesh, paint, panel, plastic } from '../make'
-import { Spring } from '@/lib/spring'
+import { box, fuse, mesh, paint, panel, plastic } from '../make'
+import { FLOOR, block, decal, drum, stand } from '../set'
+import { sound } from '@/lib/sound'
+import { Spring, ramp } from '@/lib/spring'
 import type { BuildToy } from './types'
 
 const R = 0.62
 const HALF = 1.32
 
 /** Tap to hit a pothole: the floor tips, the pistons work, the bed stays level. */
-export const levelstretch: BuildToy = (stage) => {
+export const levelstretch: BuildToy = (stage, tone) => {
   const object = new Group()
   const white = plastic(0xf4f5f7, { roughness: 0.4 })
   const blue = plastic(0x3f93e8, { roughness: 0.35 })
@@ -118,12 +120,69 @@ export const levelstretch: BuildToy = (stage) => {
     part.quaternion.setFromUnitVectors(up, dir)
     part.scale.set(radius, length, radius)
   }
-  object.scale.setScalar(0.87)
+  object.scale.setScalar(0.84)
+  object.position.y = FLOOR + 1.34
+
+  // The ambulance is down to its floor and wheels, so you can see what it does.
+  const tyre = new CylinderGeometry(0.3, 0.3, 0.2, 36)
+  tyre.rotateX(Math.PI / 2)
+  const hub = new CylinderGeometry(0.15, 0.15, 0.21, 24)
+  hub.rotateX(Math.PI / 2)
+  const black = plastic(0x201820, { roughness: 0.8, clearcoat: 0 })
+  const wheels = [-1, 1].flatMap((sx) =>
+    [-1, 1].map((sz) => {
+      const g = new Group()
+      g.position.set(sx * 1.02, -1.29, sz * 0.6)
+      g.add(mesh(tyre, black), mesh(hub, steel), box(0.05, 0.24, 0.22, 0.01, black))
+      object.add(g)
+      return { g, hop: new Spring(0, 260, 13), front: sx > 0 }
+    }),
+  )
+
+  const set = new Group()
+  const road = stand(0, 0, 0, decal(9, 2.5, tone(-0.1)), decal(9, 0.05, tone(0.6), 0, 1.12, 0.006), decal(9, 0.05, tone(0.6), 0, -1.12, 0.006))
+  set.add(road)
+  const hole = new CylinderGeometry(0.34, 0.26, 0.012, 9)
+  const pothole = mesh(hole, tone(-0.62), 9, 0.006, 0.62)
+  pothole.scale.z = 0.8
+  road.add(pothole)
+  // Things the road carries past, wrapping round from one end to the other.
+  const LENGTH = 7.2
+  const passing: { o: Object3D; x: number }[] = []
+  const stream = new Group()
+  set.add(stream)
+  const pass = (o: Object3D, x: number) => {
+    stream.add(fuse(o))
+    passing.push({ o, x })
+  }
+  for (let i = 0; i < 9; i++) pass(stand(0, -1.62, 0, decal(0.44, 0.06, tone(0.6), 0, 1.62 + 0.86, 0.007)), i * 0.8)
+  for (const x of [0.4, 2.8, 5.2]) {
+    const cone = new CylinderGeometry(0.03, 0.15, 0.42, 24)
+    const stripe = new CylinderGeometry(0.075, 0.105, 0.1, 24)
+    pass(stand(0, 1.45, 0, block(0.36, 0.04, 0.36, tone(-0.35)), mesh(cone, tone(0.18), 0, 0.25, 0), mesh(stripe, tone(0.85), 0, 0.27, 0)), x)
+  }
+  for (const x of [1.5, 5.1]) {
+    const arm = box(0.05, 0.05, 0.8, 0.02, tone(-0.3), 0, 2.5, 0.36)
+    pass(stand(0, -1.6, 0, drum(0.1, 0.12, tone(-0.3)), drum(0.035, 2.5, tone(-0.3)), arm, box(0.16, 0.06, 0.34, 0.03, tone(0.7), 0, 2.47, 0.68)), x)
+  }
+  for (const [x, h] of [[0.2, 0.9], [1.3, 1.5], [2.5, 0.7], [3.6, 1.8], [4.7, 1.1], [6, 1.4]])
+    pass(stand(0, -2.65, 0, block(0.95, h, 0.7, tone(0.12), 0.05), box(0.4, 0.1, 0.3, 0.02, tone(0), 0.1, h + 0.05, 0)), x)
+  let speed = 0
+  let rolled = 0
 
   const roll = new Spring(0, 34, 2.6)
   const tip = new Spring(0, 46, 3)
   const heave = new Spring(0, 90, 7)
   const pose = () => {
+    for (const { o, x } of passing) {
+      const at = ((((x - rolled) % LENGTH) + LENGTH) % LENGTH) - LENGTH / 2
+      o.position.x = at
+      o.scale.setScalar(Math.max(0.001, ramp(LENGTH / 2 - Math.abs(at), 0, 0.55)))
+    }
+    for (const { g, hop } of wheels) {
+      g.position.y = -1.29 + hop.value
+      g.rotation.z = -rolled / 0.26
+    }
     floor.rotation.set(tip.value, 0, roll.value)
     floor.position.y = -0.92 + heave.value
     floor.updateMatrix()
@@ -138,20 +197,36 @@ export const levelstretch: BuildToy = (stage) => {
     }
   }
   pose()
-  let way = 1
+
+  /** One axle drops into the hole and climbs out again. */
+  const hit = (front: boolean) => {
+    const way = front ? -1 : 1
+    sound('thud')
+    roll.velocity += way * 1.5
+    tip.velocity += 0.95
+    heave.velocity += 0.5
+    wheels.forEach((w) => w.front === front && (w.hop.velocity = -1.6))
+  }
 
   return {
     object,
-    rest: [0.26, -0.5],
+    set,
+    rest: [0.3, -0.46],
     tap() {
-      way = -way
-      roll.velocity = way * (stage.still ? 0 : 1.75)
-      tip.velocity = -way * (stage.still ? 0 : 1.2)
-      heave.velocity = stage.still ? 0 : 0.9
-      if (stage.still) roll.set(roll.value ? 0 : 0.14)
+      if (stage.still) return roll.set(roll.value ? 0 : 0.14)
+      speed = 4.6
+      pothole.position.x = 2.9
     },
-    tick(dt) {
-      const moving = [roll.step(dt), tip.step(dt), heave.step(dt)].some(Boolean)
+    tick(dt, life) {
+      speed *= Math.exp(-0.75 * dt)
+      if (speed < 0.02) speed = 0
+      const run = Math.max(speed, life * 0.9) * dt
+      rolled += run
+      const before = pothole.position.x
+      pothole.position.x -= run
+      pothole.visible = Math.abs(pothole.position.x) < 3.6
+      for (const at of [0.86, -0.86]) if (before > at && pothole.position.x <= at) hit(at > 0)
+      const moving = [...wheels.map((w) => w.hop.step(dt)), speed > 0, roll.step(dt), tip.step(dt), heave.step(dt)].some(Boolean)
       pose()
       return moving
     },

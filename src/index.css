@@ -579,11 +579,38 @@
 }
 /* Selected work: the whole section takes the colour of the project in hand. */
 .work {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   background: var(--work-bg);
   color: var(--work-ink);
   transition:
     background-color 0.55s var(--ease-mech),
     color 0.35s var(--ease-mech);
+}
+/* The set fills the section behind the words. Only the words themselves get in
+   the way of dragging it. */
+.bench {
+  position: absolute;
+  inset: -16rem 0 -1rem;
+  z-index: -1;
+}
+@media (min-width: 1024px) {
+  .bench {
+    inset: 0;
+  }
+}
+.work__body,
+.work__body > * {
+  pointer-events: none;
+}
+.bench,
+.work__body :is(a, button, h1, h2, p) {
+  pointer-events: auto;
+}
+.work__action {
+  background: var(--work-ink);
+  color: var(--work-bg);
 }
 .work-row__title {
   display: block;

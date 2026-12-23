@@ -50,7 +50,7 @@ function ProjectPage({ project }: { project: Project }) {
           className="work"
           style={{ '--work-bg': project.toy?.ground, '--work-ink': project.toy?.ink } as React.CSSProperties}
         >
-          <Container className="grid gap-x-10 pb-12 pt-8 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:pb-14">
+          <Container className="work__body grid gap-x-10 pb-12 pt-8 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:pb-14">
             <div className="flex flex-col">
               <Link to="/#work" className="inline-flex w-fit items-center gap-2 py-2 font-semibold underline-offset-4 hover:underline">
                 <ArrowLeft className="size-4" />
@@ -80,7 +80,7 @@ function ProjectPage({ project }: { project: Project }) {
                 </Button>
               )}
             </div>
-            <ProjectStage project={project} priority className="mt-6 h-[min(118vw,32rem)] lg:mt-0 lg:h-auto lg:min-h-[30rem]" />
+            <ProjectStage project={project} priority className="-mx-5 mt-6 h-[min(118vw,32rem)] sm:-mx-8 lg:mx-0 lg:mt-0 lg:h-auto lg:min-h-[30rem]" />
           </Container>
         </header>
 

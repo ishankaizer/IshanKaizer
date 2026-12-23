@@ -120,4 +120,7 @@ with the fonts and card image in `scripts/assets`.
 referenced from the Spotify CDN (oEmbed thumbnails, displayed under licence, not
 re-hosted). The list is shuffled so identical album art is never adjacent,
 including where the shelf loops. A cover that fails to load shows the track name
-instead. Picking a record opens a Spotify search for it.
+instead. Playing a record asks Apple's public search for the song
+and plays its 30 second clip (`src/lib/clips.ts`), so nothing is hosted here and
+nothing is requested until someone presses play. Keep the Apple Music link next
+to it. A song with no clip offers Spotify instead.

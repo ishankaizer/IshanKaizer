@@ -1,3 +1,4 @@
+import { sound } from '@/lib/sound'
 import { clamp } from './spring'
 
 /**
@@ -35,6 +36,7 @@ export function toss(el: HTMLElement, tilt: number) {
     at = performance.now()
     el.setPointerCapture(e.pointerId)
     el.style.zIndex = '30'
+    sound('peel')
     paint()
   }
   const move = (e: PointerEvent) => {
@@ -52,6 +54,7 @@ export function toss(el: HTMLElement, tilt: number) {
     if (held !== e.pointerId) return
     held = null
     el.style.zIndex = ''
+    sound('pop')
     paint()
     if (performance.now() - at < 90) {
       at = performance.now()
