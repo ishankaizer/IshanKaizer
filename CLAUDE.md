@@ -35,7 +35,7 @@ rules that are easy to get wrong.
 
 | | |
 |---|---|
-| Stack | React 19, TypeScript, Vite 8, Tailwind v4, Framer Motion, React Router 7 |
+| Stack | React 19, TypeScript, Vite 8, Tailwind v4, three.js, React Router 7 |
 | Dev server | `npm run dev`, port **5200** (config in `../.claude/launch.json`, outside this repo) |
 | Build | `npm run build` (em dash guard, then `tsc -b`, then `vite build`) |
 | Lint | `npm run lint` (oxlint) |
@@ -47,15 +47,18 @@ rules that are easy to get wrong.
 ```
 src/
   components/
+    dog/      the long dog that runs behind the page
+    toys/     what is inside each folder
     ui/       shadcn primitives (Button, Badge) bound to brand tokens
-    common/   Container, Section, Reveal, Marquee, WorkCard, Seo, ...
+    common/   Container, Section, WorkIndex, Pinned, Seo, ...
     layout/   Nav, Footer, RootLayout, CustomCursor, ThemeToggle
-    case/     case-study presentation pieces (SlideGallery, CaseMediaFrame)
-    draft/    Assemble, the signature motion primitive
+    case/     case-study presentation pieces (SlideGallery)
+    three/    canvases and the hook that loads 3D scenes
     theme/    theme context + provider
   data/       site, projects, experience, about, music, case-studies/*
   pages/      home, case-study, not-found
   sections/   homepage sections
+  three/      the 3D scenes, one toy per project
   types/      shared types
   index.css   design tokens + all bespoke CSS animation
 ```
@@ -68,10 +71,11 @@ is no separate Tailwind config file; Tailwind v4 is configured in CSS.
 - [`docs/architecture.md`](./docs/architecture.md), stack, routing, data layer, build, deploy
 - [`docs/design-language.md`](./docs/design-language.md), "The Working Drawing", tokens, type, colour
 - [`docs/animation.md`](./docs/animation.md), motion principles and the robustness rules
+- [`docs/3d.md`](./docs/3d.md), the 3D scenes, their rules, adding a project object
 - [`docs/conventions.md`](./docs/conventions.md), coding conventions
 - [`docs/decisions.md`](./docs/decisions.md), enduring decisions and rejected paths
 - [`docs/content.md`](./docs/content.md), editing copy, projects, and drop-in assets
-- [`docs/known-gaps.md`](./docs/known-gaps.md), dead code and stale references
+- [`docs/known-gaps.md`](./docs/known-gaps.md), what is still open
 
 ## Verifying work
 

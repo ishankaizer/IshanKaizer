@@ -1,54 +1,56 @@
-// Generates public/og.png (1200x630), the social share card.
+// Generates public/og.png (1200x630), the social share card, and the app icons.
 // Run: node scripts/gen-og.mjs
+//
+// scripts/assets holds two static cuts of Anek Latin (resvg cannot read a
+// variable font) and a render of the hero's photo card on a clear background.
 import { Resvg } from '@resvg/resvg-js'
-import { writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const asset = (name) => resolve(root, 'scripts/assets', name)
 
-const paper = '#fbf7f2'
-const ink = '#17141b'
-const inkSoft = '#4a4453'
-const inkMute = '#6b6475'
+const paper = '#e5e6e5'
+const ink = '#1a171e'
 const brand = '#6b3a52'
 
-const svg = `<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
-  <rect width="1200" height="630" fill="${paper}"/>
-  <defs>
-    <radialGradient id="glow" cx="88%" cy="6%" r="60%">
-      <stop offset="0%" stop-color="${brand}" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="${brand}" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="1200" height="630" fill="url(#glow)"/>
-
-  <text x="90" y="132" font-family="Arial, sans-serif" font-size="24" letter-spacing="5" fill="${inkMute}">PORTFOLIO &#183; 2026</text>
-
-  <text x="84" y="300" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="164" letter-spacing="-6" fill="${ink}">Ishan</text>
-  <text x="84" y="452" font-family="Georgia, serif" font-style="italic" font-size="168" fill="${brand}">Kaizer</text>
-
-  <rect x="90" y="500" width="54" height="4" fill="${brand}"/>
-  <text x="90" y="536" font-family="Arial, sans-serif" font-size="28" letter-spacing="1" fill="${inkSoft}">I design things you touch &amp; screens you tap.</text>
-</svg>`
-
-mkdirSync(resolve(root, 'public'), { recursive: true })
-
-function renderPng(svgStr, width, out) {
-  const r = new Resvg(svgStr, { fitTo: { mode: 'width', value: width } })
-  const png = r.render().asPng()
+function renderPng(svg, width, out) {
+  const png = new Resvg(svg, {
+    fitTo: { mode: 'width', value: width },
+    font: { fontFiles: [asset('AnekWide.ttf'), asset('AnekText.ttf')], loadSystemFonts: false, defaultFontFamily: 'AnekText' },
+  })
+    .render()
+    .asPng()
   writeFileSync(resolve(root, out), png)
   console.log('Wrote', out, png.length, 'bytes')
 }
 
-renderPng(svg, 1200, 'public/og.png')
+const card = readFileSync(asset('og-card.png')).toString('base64')
 
-// Monogram icons (Apple touch + PWA manifest).
-const icon = (size) => `<svg width="${size}" height="${size}" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-  <rect width="512" height="512" rx="112" fill="${ink}"/>
-  <text x="256" y="352" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="270" letter-spacing="-14" fill="#ffffff">I<tspan fill="${brand}">K</tspan></text>
+renderPng(
+  `<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <rect width="1200" height="630" fill="${paper}"/>
+  <g font-family="AnekWide" font-size="186" letter-spacing="-8" fill="${ink}">
+    <text x="56" y="224">Ishan</text>
+    <text x="56" y="384">Kaizer</text>
+  </g>
+  <g font-family="AnekText" font-size="33" fill="${ink}">
+    <text x="64" y="524">I design things you touch</text>
+    <text x="64" y="566">and things you tap.</text>
+  </g>
+  <image x="668" y="22" width="516" height="600" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,${card}"/>
+</svg>`,
+  1200,
+  'public/og.png',
+)
+
+// Monogram icons (Apple touch and the web manifest).
+const icon = `<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" fill="${brand}"/>
+  <text x="250" y="350" text-anchor="middle" font-family="AnekWide" font-size="270" letter-spacing="-10" fill="#ffffff">IK</text>
 </svg>`
 
-renderPng(icon(180), 180, 'public/apple-touch-icon.png')
-renderPng(icon(192), 192, 'public/icon-192.png')
-renderPng(icon(512), 512, 'public/icon-512.png')
+renderPng(icon, 180, 'public/apple-touch-icon.png')
+renderPng(icon, 192, 'public/icon-192.png')
+renderPng(icon, 512, 'public/icon-512.png')

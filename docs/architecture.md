@@ -8,7 +8,8 @@
 | Language | TypeScript | strict-ish: `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly` |
 | Build | Vite 8 | target `es2022`, `@vitejs/plugin-react` |
 | Styling | Tailwind CSS v4 | via `@tailwindcss/vite`. **Configured in CSS, no `tailwind.config`** |
-| Motion | Framer Motion 12 | used sparingly; most signature motion is hand written CSS |
+| 3D | three.js | built in code, loaded on demand, see [`3d.md`](./3d.md) |
+| Motion | hand written | CSS, plus small loops in `src/lib` (`spring`, `toss`, `desk`) |
 | Routing | React Router 7 | `createBrowserRouter` |
 | Primitives | shadcn/ui (new-york) | only Button and Badge, rebound to brand tokens |
 | Icons | Lucide | |
@@ -38,19 +39,20 @@ RootLayout
 ```
 
 `CaseStudyPage` is lazily imported so homepage visitors do not download it.
-`vite.config.ts` additionally splits two manual chunks:
+`vite.config.ts` additionally splits one manual chunk:
 
-- `motion` (framer-motion, motion-dom, motion-utils)
 - `router` (react-router)
 
-`RootLayout` renders the persistent shell: `BackgroundField`, `CustomCursor`,
+three.js and each scene are imported on demand, see [`3d.md`](./3d.md).
+
+`RootLayout` renders the persistent shell: `CustomCursor`,
 skip link, `Nav`, `<main>`, `Footer`, `ScrollRestoration`.
 
 ## Case-study page order
 
-`pages/case-study.tsx` renders: header (title, hook), cover, spec row, **the
-deck**, then the written study, then prev/next and the CTA. The deck leads
-deliberately; see [`decisions.md`](./decisions.md#d18-the-deck-leads-the-case-study-the-written-story-follows-it).
+`pages/case-study.tsx` renders: header (title, hook) beside the
+project's 3D object, the one-paragraph problem with the spec row, **the deck**,
+then prev/next. The written part stays that short deliberately; see [`decisions.md`](./decisions.md#d18-the-deck-leads-the-case-study-the-written-story-follows-it).
 
 ## Data layer
 
@@ -58,12 +60,12 @@ All content is static TypeScript in `src/data`. There is no CMS, no fetching.
 
 | File | Holds |
 |---|---|
-| `site.ts` | name, role, location, email, phone, resume URL, canonical URL, availability, socials |
+| `site.ts` | name, location, email, phone, resume URL, canonical URL, socials |
 | `projects.ts` | project cards + assembly of case studies and slides |
 | `case-studies/*.ts` | long-form study bodies, one file per project, exported via `index.ts` |
 | `experience.ts` | roles |
 | `about.ts` | the About statement, plus philosophies, hobbies, tools used by other sections |
-| `music.ts` | the track list for the music marquee |
+| `music.ts` | the records |
 
 ### How a project is composed
 
@@ -85,30 +87,24 @@ The case study page branches on the data, not on a flag:
 1. **Has `study`** -> full long-form case study, then the deck gallery.
 2. **No `study`, has slides** -> deck-only page (Miscellaneous).
 3. **Has `external`** -> the card links out to a live site instead of a case
-   study (Binkli).
+   study (Binkli, Divien).
 
 ## Homepage composition
 
 Section order is defined in `src/pages/home.tsx`:
 
 ```
-Hero -> TermsBanner -> SelectedWork -> About -> Music -> Experience -> Apart -> Skills -> Likes -> Footer (Contact)
+Hero -> SelectedWork -> About -> Music -> Experience -> Apart -> Skills -> Likes -> Footer (Contact)
 ```
 
-The ordering is deliberate: `TermsBanner` (the discipline marquee) is the
-immediate beat after the hero, then Selected Work, so a recruiter reaches the
-work before any prose about who made it. See
+The ordering is deliberate: Selected Work comes straight after
+the hero, so a recruiter reaches the work before any prose about who made it. See
 [`decisions.md`](./decisions.md#d12-selected-work-sits-directly-after-the-hero-about-follows-it).
 `Likes` is the full-bleed wallpaper-and-stickers desk; see
 [`decisions.md`](./decisions.md#d30-things-i-like-a-draggable-sticker-desk-replaces-the-light-band).
 Contact is the global `Footer` (D29), so it is not in `home.tsx`.
 
-Numbered sections read 01 to 07 down the page: Selected Work (01, `SectionHeader`
-prop), About (02, inline eyebrow in `about.tsx`, not a `SectionHeader`),
-Experience (03), Apart (04), Skills (05), Likes (06), Contact (07, shown only on
-the homepage by `Footer`). The unnumbered interludes (TermsBanner, Music) sit
-between them. **If you reorder sections, renumber**, both the
-`SectionHeader index` props, About's hardcoded span, and the footer's index.
+Sections are not numbered.
 
 ## Theming
 

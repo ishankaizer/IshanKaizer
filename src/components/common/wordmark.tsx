@@ -1,16 +1,7 @@
+import { site } from '@/data/site'
 import { cn } from '@/lib/utils'
 
-/** Quiet, confident wordmark, weight contrast carries it, no ornament. */
+/** The name, set the same way as the hero. */
 export function Wordmark({ className }: { className?: string }) {
-  return (
-    <span
-      className={cn(
-        'font-display text-lg uppercase leading-none tracking-tight text-ink',
-        className,
-      )}
-    >
-      <span className="font-extrabold">Ishan</span>{' '}
-      <span className="font-medium text-ink-mute">Kaizer</span>
-    </span>
-  )
+  return <span className={cn('display text-xl leading-none tracking-[-0.03em]', className)}>{site.name}</span>
 }

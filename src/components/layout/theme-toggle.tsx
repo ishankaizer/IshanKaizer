@@ -1,4 +1,5 @@
 import { Moon, Sun } from 'lucide-react'
+import { sound } from '@/lib/sound'
 import { useTheme } from '@/components/theme/theme-context'
 import { cn } from '@/lib/utils'
 
@@ -8,10 +9,13 @@ export function ThemeToggle({ className }: { className?: string }) {
   return (
     <button
       type="button"
-      onClick={toggle}
+      onClick={() => {
+        sound('click')
+        toggle()
+      }}
       aria-label={`Switch to ${next} theme`}
       className={cn(
-        'inline-grid size-9 place-items-center rounded-md border border-hairline text-ink-soft transition-colors hover:bg-paper-2 hover:text-ink',
+        'inline-grid size-10 place-items-center rounded-full text-ink transition-colors hover:bg-ink hover:text-paper',
         className,
       )}
     >

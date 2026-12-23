@@ -3,17 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" as="image" type="image/webp" href="/intro/portfolio-v1.webp" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#fbf7f2" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#131017" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#e5e6e5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1e1b21" media="(prefers-color-scheme: dark)" />
+
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="./node_modules/@fontsource-variable/anek-latin/files/anek-latin-latin-standard-normal.woff2"
+      crossorigin
+    />
 
     <title>Ishan Kaizer</title>
     <meta
       name="description"
-      content="I design things you touch and things you tap. End-to-end product experiences across industrial design, UX/UI and visualization."
+      content="I design things you touch and things you tap. Products, apps, brands and whatever else sounds fun."
     />
     <meta name="author" content="Ishan Kaizer" />
     <meta name="robots" content="index, follow" />
@@ -24,7 +31,7 @@
     <meta property="og:title" content="Ishan Kaizer" />
     <meta
       property="og:description"
-      content="I design things you touch and things you tap. End-to-end product experiences across industrial design, UX/UI and visualization."
+      content="I design things you touch and things you tap. Products, apps, brands and whatever else sounds fun."
     />
     <meta property="og:url" content="https://ishankaizer.vercel.app/" />
     <meta property="og:image" content="https://ishankaizer.vercel.app/og.png" />
@@ -35,7 +42,7 @@
     <meta name="twitter:title" content="Ishan Kaizer" />
     <meta
       name="twitter:description"
-      content="I design things you touch and things you tap. End-to-end product experiences across industrial design, UX/UI and visualization."
+      content="I design things you touch and things you tap. Products, apps, brands and whatever else sounds fun."
     />
     <meta name="twitter:image" content="https://ishankaizer.vercel.app/og.png" />
 
@@ -44,7 +51,7 @@
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Ishan Kaizer",
-        "description": "I design things you touch and things you tap. End-to-end product experiences across industrial design, UX/UI and visualization.",
+        "description": "I design things you touch and things you tap. Products, apps, brands and whatever else sounds fun.",
         "url": "https://ishankaizer.vercel.app",
         "email": "mailto:ishankaizer@gmail.com",
         "address": { "@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN" },
@@ -65,6 +72,14 @@
           var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
           if (stored === 'dark' || (!stored && prefersDark)) {
             document.documentElement.classList.add('dark');
+          }
+          // Only first visits to the homepage show the intro collage.
+          if (location.pathname === '/' && sessionStorage.getItem('introPlayed') !== 'true') {
+            var l = document.createElement('link');
+            l.rel = 'preload';
+            l.as = 'image';
+            l.href = '/intro/portfolio-v1.webp';
+            document.head.appendChild(l);
           }
         } catch (e) {}
       })();

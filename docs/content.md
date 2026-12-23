@@ -7,21 +7,21 @@ to change to update content.
 
 | Want to change | Edit |
 |---|---|
-| Name, role, location, email, phone, socials, availability | `src/data/site.ts` |
+| Name, location, email, phone, socials | `src/data/site.ts` |
 | The About statement | `src/data/about.ts` (`statement`, `sub`) |
 | The two "Two mediums" cards (words, hover photo, caption), tools | `src/data/about.ts` |
 | Roles and history, and the receipt's footer lines (order, total, auth code) | `src/data/experience.ts` |
 | Project cards | `src/data/projects.ts` |
 | A long-form case study | `src/data/case-studies/<slug>.ts` |
-| Music marquee tracks | `src/data/music.ts` |
-| Hero disciplines list | `src/sections/hero.tsx` (local `disciplines` const) |
-| Terms banner words | `src/sections/terms-banner.tsx` (local `terms` const) |
+| Records on the shelf | `src/data/music.ts` |
+| Hero disciplines line | `src/sections/hero.tsx` |
+| A project's 3D action label and colours | `toy` in `src/data/projects.ts` |
 
 ## Adding a project
 
 1. Add an entry to the `base` array in `src/data/projects.ts`. Order in this
    array is the order in Selected Work.
-2. Drop a cover at `public/projects/<slug>/cover.jpg`.
+2. Drop a cover at `public/projects/<slug>/cover.webp`.
 3. If it has a written case study, add `src/data/case-studies/<slug>.ts` and
    export it from `case-studies/index.ts`. It will be attached automatically by
    slug.
@@ -75,19 +75,24 @@ Placeholders render until the real file exists, so nothing looks broken.
 
 | Path | Fallback if missing |
 |---|---|
-| `public/resume.pdf` | link 404s |
-| `public/about/portrait.jpg` | large "IK" monogram, behind the About text |
-| `public/projects/<slug>/cover.jpg` | composed placeholder card with the title |
+| `public/resume.pdf` | link opens the homepage |
+| `public/about/portrait.webp` | large "IK" monogram, behind the About text |
+| `public/projects/<slug>/cover.webp` | composed placeholder card with the title |
 | `public/projects/<slug>/slides/NN.webp` | gallery is omitted |
 | `public/og.png` | social card has no image |
 
-`public/about/` and `public/music/` contain `_DROP_*_HERE.txt` notes marking
-where files go.
 
 ## Wallpapers, stickers and tool folders
 
 The "Things I like" desk reads `src/data/likes.ts`; the toolkit reads `tools`
 in `src/data/about.ts`.
+
+Every sticker, photo and label is used in **one place only**. Before adding one,
+search for its file name; before reusing one, find another.
+
+- **Add a matchbox** to the desk: put the label in `public/labels/` and add an
+  entry with `kind: 'box'`. `inside` is the picture in its tray; without it the
+  box has matches in it.
 
 - **Add a wallpaper**: save a WebP under `public/likes/wallpapers/` and append
   it to `wallpapers`. The first entry is the default.
@@ -100,25 +105,32 @@ in `src/data/about.ts`.
   `r` and drift period.
 - **Rebuild the receipt's paper texture**:
   `python scripts/gen-experience-assets.py` (regenerates
-  `public/experience/crumple.jpg`). Keep it near white; it is multiplied onto
-  the paper and anything darker costs readability.
+  `paper.webp` and `wear.webp` in `public/experience`).
 - **Stick something on a section**: cut it with `scripts/cutout.py` (or keep a
   photo whole) into `public/stickers/`, then drop a `<Pinned>` into the section
   with a variant (`cutout`, `polaroid`, `taped`, `pinned`), a position class and
   a tilt. Record it in `resources/README.md`.
 - **Add or reassign a tool folder**: cut the icon with
   `python scripts/cutout.py in.jpg public/tools/name.webp --max 320` and point
-  the tool's `icon` at it.
+  the tool's `icon` at it. `line` is the sentence next to its toy, and the toy
+  itself is a component in `src/components/toys`, listed in `index.tsx` there.
 
 ## Generated assets
 
 `scripts/gen-og.mjs` renders `og.png` and the app icons via `@resvg/resvg-js`.
-Run it manually after a brand change; it is not part of `npm run build`.
+Run it manually after a brand change; it is not part of `npm run build`. It draws
+with the fonts and card image in `scripts/assets`.
+`public/sitemap.xml` is written by hand: add a line for each new project page.
 
 ## Music data
 
 `src/data/music.ts` holds `{ title, artist, cover }` per track. Covers are
 referenced from the Spotify CDN (oEmbed thumbnails, displayed under licence, not
 re-hosted). The list is shuffled so identical album art is never adjacent,
-including across the loop seam. Marquee duration scales with track count, and
-covers load eagerly because lazy loading breaks inside a moving track.
+including where the shelf loops. A cover that fails to load shows the track name
+instead. Playing a record asks Apple's public search for the song
+and plays its 30 second clip (`src/lib/clips.ts`), so nothing is hosted here and
+nothing is requested until someone presses play. Keep the Apple Music link next
+to it. When a clip ends the next record on the shelf goes on. "Play the whole
+song" opens Apple's own player, which plays all of it to signed-in subscribers
+and a preview to everyone else. A song with no clip offers Spotify instead.

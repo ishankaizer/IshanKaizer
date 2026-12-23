@@ -6,32 +6,6 @@ export type Discipline =
   | 'Branding'
   | 'Graphic Design'
 
-export interface MetricStat {
-  value: string
-  label: string
-}
-
-export interface CaseMedia {
-  /** `placeholder` renders a labelled frame until a real asset is dropped in. */
-  kind: 'image' | 'placeholder'
-  src?: string
-  alt?: string
-  caption?: string
-  /** CSS aspect-ratio, e.g. "16 / 9" or "4 / 3". */
-  aspect?: string
-}
-
-export interface CaseSection {
-  heading: string
-  body: string[]
-  media?: CaseMedia
-}
-
-export interface Decision {
-  title: string
-  body: string
-}
-
 /**
  * The deck carries the depth. The written study is deliberately short: enough
  * to frame the work before the slides, never a second telling of it.
@@ -69,11 +43,13 @@ export interface Project {
   featured: boolean
   /** Live/external destination (opens in a new tab), used when no case study. */
   external?: string
-  /** /projects/<slug>/cover.jpg by convention; falls back to a generated cover. */
+  /** /projects/<slug>/cover.webp by convention; falls back to a generated cover. */
   cover?: string
   /** Vertical crop anchor for `cover` when it doesn't match the card's aspect
    * ratio. Defaults to 'top'; set 'center' when the subject sits mid-frame. */
   coverPosition?: 'top' | 'center' | 'bottom'
+  /** Its 3D object on the homepage: what tapping it does, and the section colours. */
+  toy?: { action: string; ground: string; ink: string }
   /** Optional long-form case study. */
   study?: CaseStudy
   /** Rendered deck slides for the "full presentation" gallery. */
@@ -94,6 +70,8 @@ export interface Tool {
   icon: string
   width: number
   height: number
+  /** One line about the toy inside the folder. */
+  line: string
 }
 
 export interface Wallpaper {
@@ -105,8 +83,8 @@ export interface Sticker {
   id: string
   src: string
   alt: string
-  /** `photo` keeps its rectangle and gets a print border; `cutout` is die-cut. */
-  kind: 'cutout' | 'photo'
+  /** `photo` keeps its rectangle and gets a print border, `cutout` is die-cut, `box` is a matchbox that slides open. */
+  kind: 'cutout' | 'photo' | 'box'
   /** Intrinsic pixel size of the file. */
   iw: number
   ih: number
@@ -119,6 +97,8 @@ export interface Sticker {
   r: number
   /** Idle drift period in seconds. */
   drift: number
+  /** What a box has in it, if not matches. */
+  inside?: string
 }
 
 export interface Philosophy {
@@ -128,3 +108,6 @@ export interface Philosophy {
   /** Shown in the other card while this one is hovered. */
   image: { src: string; alt: string; width: number; height: number }
 }
+
+/** The inks sections are printed in. Values live under `.sheet` in index.css. */
+export type Tone = 'paper' | 'rose' | 'yolk' | 'pool' | 'mango' | 'leaf' | 'sky' | 'chilli'

@@ -1,29 +1,13 @@
 import { useEffect, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
-import { Container } from '@/components/common/container'
+import { RotateCw, Undo2 } from 'lucide-react'
 import { Intro } from '@/components/common/intro'
+import { PressedName } from '@/components/common/pressed-name'
+import { useStage } from '@/components/three/use-stage'
 import { site } from '@/data/site'
 import { cn } from '@/lib/utils'
 
-/** The things he does, kept short and visual. */
-const disciplines = [
-  'Industrial Design',
-  'Product Design',
-  'UI / UX',
-  'Visualization',
-  'Branding',
-  'Frontend',
-]
-
 /** The see-through window of /hero/polaroid.webp, in percent of the card. */
 const WINDOW = { left: '3.3%', top: '15.55%', width: '90.7%', height: '69.3%' }
-
-/** A few stickers from the desk (section 06) peeking around the card. */
-const stickers = [
-  { src: '/likes/stickers/star.webp', alt: '', w: 'w-16 lg:w-24', pos: '-left-6 -top-6 lg:-left-12 lg:-top-8', r: -14, drift: 7 },
-  { src: '/likes/stickers/worm-03.webp', alt: '', w: 'w-24 lg:w-32', pos: '-bottom-4 -right-6 lg:-right-14', r: 12, drift: 8.5 },
-  { src: '/likes/stickers/tiger-small.webp', alt: '', w: 'w-16 lg:w-24', pos: 'bottom-20 -left-8 lg:-left-16', r: 9, drift: 6.5 },
-]
 
 /**
  * Read synchronously so the very first paint already carries the overlay.
@@ -40,9 +24,13 @@ function shouldPlayIntro() {
 }
 
 export function Hero() {
-  const reduce = useReducedMotion()
   const [intro, setIntro] = useState(shouldPlayIntro)
-  const [ready, setReady] = useState(() => !shouldPlayIntro())
+  const [ready, setReady] = useState(() => !intro)
+  const [moved, setMoved] = useState(false)
+  const print = useStage(async (el, onLost) => {
+    const { createPhotoCard } = await import('@/three/photo-card')
+    return createPhotoCard(el, { onLost, onMoved: setMoved })
+  })
 
   // Marked once the intro is not (or no longer) on screen, so a new tab plays
   // it and a refresh does not.
@@ -60,122 +48,93 @@ export function Hero() {
     setIntro(false)
   }
 
+  const tool = 'inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-paper'
+
   return (
     <section
       id="hero"
+      data-tone="paper"
       data-hero-ready={ready ? 'true' : 'false'}
-      className={cn('relative overflow-hidden border-b border-hairline', intro && 'hero-intro')}
+      className={cn('sheet overflow-hidden', intro && 'hero-intro')}
     >
       {intro && <Intro onReveal={() => setReady(true)} onDone={finish} />}
 
-      <Container className="relative">
-        <div className="grid min-h-[calc(100svh-4rem)] items-center gap-14 py-16 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
-          <div>
-            <p
-              className="hero-stagger font-mono text-xs uppercase tracking-[0.2em] text-ink-mute"
-              style={{ transitionDelay: '0.05s' }}
-            >
-              {site.location}
-            </p>
+      <div className="relative mx-auto flex max-w-[1680px] flex-col px-5 pb-10 pt-6 sm:px-8 lg:min-h-[min(calc(100svh-4rem),62rem)] lg:justify-between lg:px-12 lg:pb-14 lg:pt-[7vh]">
+        <PressedName
+          lines={site.name.split(' ')}
+          className="hero-stagger display text-[clamp(4.4rem,24.5vw,8.5rem)] leading-[0.8] tracking-[-0.045em] text-ink sm:text-[clamp(8rem,16.4vw,17.25rem)]"
+        />
 
-            <h1 className="hero-stagger mt-6 font-display text-[clamp(3rem,11vw,7.5rem)] font-black uppercase leading-[0.86] tracking-[-0.03em] text-ink">
-              <span className="block">Ishan</span>
-              <span className="block text-ink-mute">Kaizer</span>
-            </h1>
-
-            <p
-              className="hero-stagger mt-8 flex max-w-xl flex-wrap gap-y-1 text-base text-ink-soft sm:text-lg"
-              style={{ transitionDelay: '0.2s' }}
-            >
-              {disciplines.map((d, i) => (
-                <span key={d} className="inline-flex items-center">
-                  {i > 0 && (
-                    <span aria-hidden className="mx-2 text-brand">
-                      &middot;
-                    </span>
-                  )}
-                  {d}
-                </span>
-              ))}
-            </p>
-
-            <div
-              className="hero-stagger mt-10 flex flex-wrap items-center gap-x-6 gap-y-3"
-              style={{ transitionDelay: '0.28s' }}
-            >
-              <a
-                href="#work"
-                className="inline-flex items-center bg-ink px-6 py-3 text-sm font-semibold text-paper transition-colors hover:bg-brand"
-              >
-                View the work
-              </a>
-              <a
-                href={site.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm font-medium text-ink underline-offset-4 transition-colors hover:text-brand hover:underline"
-              >
-                Résumé &#8599;
-              </a>
-            </div>
-          </div>
-
-          {/* The photo, pinned up like a print: a worn 1979 card with his
-              picture in the window, a strip of tape, a few stickers from the
-              desk. Colour comes in on hover. */}
-          <div
-            className="hero-stagger relative mx-auto w-full max-w-[400px] px-6 sm:max-w-[460px] lg:max-w-[560px] lg:px-4"
-            style={{ transitionDelay: '0.34s' }}
-          >
-            <div className="polaroid group relative">
+        {/* The photo sits over the end of the name, so its shadow falls on the
+            type. Dragging, peeling and flipping all happen on this canvas. */}
+        <div
+          className="hero-stagger relative -mx-5 -mt-8 h-[118vw] max-h-[38rem] sm:mx-0 lg:absolute lg:inset-y-0 lg:right-0 lg:mt-0 lg:h-auto lg:max-h-none lg:w-[52%]"
+          style={{ transitionDelay: '0.12s' }}
+        >
+          <div data-ready={print.ready} aria-hidden={print.ready} className="stage-flat absolute inset-0 grid place-items-center">
+            <div className="polaroid relative w-[min(60%,24rem)]">
               <div className="absolute overflow-hidden bg-[#141210]" style={WINDOW}>
                 <img
-                  src="/hero/fig-01.jpg"
-                  alt="Ishan Kaizer"
-                  width={1439}
-                  height={1892}
-                  loading="eager"
+                  src="/hero/fig-01.webp"
+                  alt="Ishan Kaizer, smiling, in a bar with a chalkboard menu"
+                  width={1000}
+                  height={1315}
+                  fetchPriority="high"
                   decoding="async"
-                  className="size-full object-cover object-top grayscale transition-[filter] duration-700 group-hover:grayscale-0"
+                  className="size-full object-cover object-top"
                 />
               </div>
-              <img
-                src="/hero/polaroid.webp"
-                alt=""
-                width={818}
-                height={1074}
-                loading="eager"
-                decoding="async"
-                draggable={false}
-                className="relative block h-auto w-full select-none"
-              />
-              <span className="absolute bottom-[5%] left-[6.5%] font-mono text-[0.6rem] uppercase tracking-[0.18em] text-[#3a352c] sm:text-[0.68rem]">
-                fig. 01 &middot; {site.location}
-              </span>
-              <span aria-hidden className="polaroid-tape" />
+              <img src="/hero/polaroid.webp" alt="" width={818} height={1074} decoding="async" className="relative block h-auto w-full" />
             </div>
+          </div>
+          <canvas
+            ref={print.canvas}
+            data-ready={print.ready}
+            data-cursor="grow"
+            role="img"
+            aria-label="A framed photo of Ishan covered in stickers. The stickers can be dragged around and the frame turned over."
+            className="stage-canvas absolute inset-0"
+          />
+          {print.ready && (
+            <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-2 px-5">
+              <button type="button" className={tool} onClick={() => print.stage?.flip()}>
+                <RotateCw className="size-4" />
+                Turn it over
+              </button>
+              {moved ? (
+                <button type="button" className={tool} onClick={() => print.stage?.reset()}>
+                  <Undo2 className="size-4" />
+                  Put the stickers back
+                </button>
+              ) : (
+                <p className="px-2 py-2 text-sm text-ink">The stickers peel off.</p>
+              )}
+            </div>
+          )}
+        </div>
 
-            {stickers.map((s) => (
-              <span
-                key={s.src}
-                aria-hidden
-                className={cn('sticker pointer-events-none absolute', s.w, s.pos)}
-                style={{ rotate: `${s.r}deg` }}
-              >
-                <img
-                  src={s.src}
-                  alt=""
-                  loading="eager"
-                  decoding="async"
-                  draggable={false}
-                  className="block h-auto w-full"
-                  style={reduce ? undefined : { animationDuration: `${s.drift}s`, animationDelay: `${-s.drift / 2}s` }}
-                />
-              </span>
-            ))}
+        <div className="hero-stagger relative z-10 mt-8 max-w-[27rem] lg:mt-10" style={{ transitionDelay: '0.2s' }}>
+          <p className="text-xl leading-snug text-ink sm:text-2xl">
+            I design products, apps and brands, and I build some of them too. Based in {site.location}.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a
+              href="#work"
+              className="inline-flex items-center rounded-full bg-ink px-7 py-3.5 font-semibold text-paper transition-[background-color,transform] hover:bg-brand hover:text-white active:scale-[0.97]"
+            >
+              See my work
+            </a>
+            <a
+              href={site.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-3 font-semibold text-ink underline decoration-2 underline-offset-4 transition-colors hover:text-brand-strong"
+            >
+              Résumé
+            </a>
           </div>
         </div>
-      </Container>
+      </div>
     </section>
   )
 }

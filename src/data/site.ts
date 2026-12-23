@@ -6,12 +6,9 @@ export const site = {
   /** Drop resume.pdf into /public and this resolves. */
   resumeUrl: '/resume.pdf',
   url: 'https://ishankaizer.vercel.app',
-  /** The 60-second value proposition. */
+  /** Used for search and share descriptions. */
   intro:
-    'I design things you touch and things you tap. End-to-end product experiences across industrial design, UX/UI and visualization.',
-  /** Longer positioning line for the hero / about. */
-  positioning:
-    'Final-year Industrial Design student who ships interfaces. I take a product from physical form to working software, and automate the grind with Python.',
+    'I design things you touch and things you tap. Products, apps, brands and whatever else sounds fun.',
   socials: [
     { label: 'LinkedIn', href: 'https://linkedin.com/in/ishankaizer', handle: 'in/ishankaizer' },
     { label: 'Behance', href: 'https://behance.net/ishankaizer', handle: 'behance.net/ishankaizer' },

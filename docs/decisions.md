@@ -177,6 +177,8 @@ finds. Do not move this into React.
 
 ## D16. Selected Work is a hover-reveal index, not a card grid
 
+**Superseded by D40.**
+
 The 2-up card grid was replaced. The diagnosis was scale, not styling: the hero
 name was set up to 96px while project titles sat at 24 to 30px and covers were
 half-width 4:3 thumbnails. The site rendered the person three times louder than
@@ -746,6 +748,8 @@ to read comfortably, and a portfolio has to be read.
 
 ## D37. Accent colour and display face changed, owner request
 
+**The typefaces were superseded by D38.** The accent colour stands.
+
 The owner felt the red-pencil orange (`#d5392a` light / `#ff5a44` dark) read as
 generic "AI-built" branding, specifically because it sits close to
 Anthropic/Claude's own orange (`#d97757`). Explored live via a set of curated
@@ -779,3 +783,132 @@ correct defaults for unrequested changes; this one was requested. Do not
 re-revert to Archivo/orange, and do not swap the display face or accent again
 without another explicit request, the same guardrail now just points at the
 new values.
+
+## D38. One typeface, no template chrome, a neutral grey ground
+
+The owner asked for every font from the usual AI pool, and the italic cursive
+accents, to go. This supersedes the type half of D37; its plum accent stays.
+
+- **Anek Latin** (Ek Type, Mumbai) carries everything. It has a width axis, so
+  headings run at 125% width and 800 weight, and running text at normal width.
+  One family, told apart by width instead of by a second font.
+- **B612 Mono** appears only on the receipt and in the intro's fake terminal
+  line. **Patrick Hand** appears only on things that are written by hand.
+- Libre Franklin, Fraunces, Archivo, IBM Plex Mono and Instrument Serif were
+  removed.
+- Also removed: section numbers, uppercase labels above headings, middle dots
+  between words, italic accent words, scroll-triggered fade-ups, the blurred
+  colour blobs and film grain.
+- The cream paper became a neutral studio grey (`--paper: #e5e6e5`), so the
+  objects and project colours carry the colour. It is one block of tokens in
+  `src/index.css`.
+
+## D39. The terms strip is gone
+
+`TermsBanner` repeated the discipline list that the hero already states, one
+scroll earlier. The hero keeps the list. Selected Work follows directly.
+
+## D40. Selected Work is eight objects you can use
+
+The owner wanted real depth, and something to do. This supersedes D16.
+
+Each project is a procedural three.js model of the thing he designed, and
+tapping it does what that thing does: the stretcher levels itself, the pill box
+opens, the parking app books a spot. The section takes on the project's colour.
+Models live in `src/three/toys`, and the action label and colours in
+`projects.ts`. The project page opens on the same object. The order in D26 is
+unchanged.
+
+The covers remain as the fallback when WebGL is missing or slow.
+
+## D41. Objects do what they look like they do
+
+- **Hero card**: the photo, its frame and the bar behind him are separate
+  layers. Stickers peel off and stay where they are put (`localStorage`). The
+  card turns over.
+- **Postcard**: the visitor's words appear on its blank side as they type.
+  "Post it" opens their mail app. There is no server, so nothing is sent or
+  stored by the site.
+- **Receipt**: the end tears off and opens the resume (D42).
+- **Records, folders, stickers**: the shelf can be flicked, folders show the
+  projects made with that tool, stickers can be thrown, shaken and tidied. On
+  touch the desk is locked until asked, so it never traps the page scroll.
+
+**Rejected:** copying the 3D e-card that prompted this. Its building blocks
+(artwork cut to its own outline, extruded layers, a paper normal map, soft
+shadows) were used on objects that are already his.
+
+## D42. The receipt is real paper, and the end really tears
+
+The owner called the first tear-off stub weak in texture and execution.
+
+- The paper is baked from a height field of folds, crinkles and fibre, lit once
+  (`scripts/gen-experience-assets.py`). A second layer rubs the print off along
+  the folds. No blend modes or filters, so it is cheap to scroll.
+- The stub is now the same sheet at the same width, joined by a perforation,
+  and it bends and tears as cloth physics. It used to be a narrower rectangle
+  with cartoon teeth.
+- The barcode is a real Code 128 of the site's address.
+- The scroll-driven scale from D36 is gone.
+
+## D43. The copy sounds like him
+
+The owner: "i dont write or talk like that... it need not sound too
+professional". Copy is short, plain and first person, the way he would say it to
+a friend. No slogans, no "platform", "end-to-end", "leverage" or "cohesive".
+Facts, names and numbers stay exact. This applies to all new copy.
+
+## D44. No animation library
+
+framer-motion was removed. It was 48 KB of the first load, used for dragging
+stickers. `src/lib/toss.ts` and `src/lib/desk.ts` do that now. The custom cursor
+no longer uses a blend mode, which made the browser redraw the whole page behind
+it on every move.
+
+## D45. Every project gets a set, not just an object
+
+The owner asked to take the site as far as it can go. The objects were small
+and floated on flat colour, so each now stands in a scene that shows what the
+project is for: a street with a free bay, a bedside table, a road with a pothole.
+
+- Sets are painted in shades of the project's own colour. The object keeps its
+  real colours, so it still reads first.
+- The canvas fills the section, and the same one follows you to the project page.
+- The list, arrows, action button and links stay plain HTML on top.
+
+## D46. Things do what they say
+
+Music plays, on a record player. "Tap" is a light switch wired to the site's
+theme, "Touch" is something soft to squeeze. The photo on the other card stays.
+
+## D47. Sound is off until asked for
+
+Handling sounds are synthesised in `src/lib/sound.ts` (no files) and switched on
+with the speaker in the nav. A portfolio gets opened in offices. Records are the
+exception, since pressing play is asking.
+
+## D48. One long printed page, and one long dog
+
+The owner said the sections felt like separate ideas. Two things now hold them
+together. Every section is a sheet in the same print: flat ink, the same paper
+grain, a halftone where one colour takes over from the next. And one dog, cut
+from museum quilts, runs from About to the footer behind all of it.
+
+- The colours come from the matchbox labels, which fit his folder art and the
+  project colours that were already there.
+- The nav takes the colour of the section under it.
+- The projects were left alone on purpose. The sheets only overlap their edges.
+
+## D49. The folders have something in them
+
+They used to be pictures that fanned out covers. Each now opens into a small
+working joke about its program, with the projects it was used on beside it. The
+Claude Code and ChatGPT ones say they are not the real thing.
+
+## D50. Nothing is used twice
+
+Five near-identical worms, the same stickers on the hero, desk, stamps and blind
+box: gone. Each picture has one home. Decorations pinned to sections for no
+reason moved to the desk, which is where things he likes belong. New ones are
+public domain: matchbox labels, quilts, an 1890 card, Muybridge's elephant.
+Sources are in `resources/README.md`.

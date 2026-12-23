@@ -16,8 +16,6 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('framer-motion') || id.includes('/motion-dom/') || id.includes('/motion-utils/'))
-            return 'motion'
           if (id.includes('react-router')) return 'router'
         },
       },
